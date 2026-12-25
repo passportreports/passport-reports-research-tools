@@ -1,0 +1,9 @@
+code,country,visa_free,eta,visa_on_arrival,e_visa,visa_required,entry_not_permitted,conditional_access
+SYN_A,Synthetica Alpha,121,10,30,11,24,1,1
+SYN_B,Synthetica Beta,116,12,33,10,25,0,2
+SYN_C,Synthetica Gamma,115,12,33,14,22,1,1
+SYN_D,Synthetica Delta,115,11,34,15,21,0,2
+SYN_E,Synthetica Epsilon,95,8,27,20,45,2,1
+SYN_F,Synthetica Zeta,97,8,27,18,46,1,1
+SYN_G,Synthetica Eta,60,4,16,30,85,2,1
+SYN_H,Synthetica Theta,31,1,9,25,127,3,2

@@ -1,0 +1,21 @@
+origin,destination,category
+SYN_A,SYN_B,Visa-Free
+SYN_A,SYN_C,eTA
+SYN_A,SYN_D,Visa-Free
+SYN_A,SYN_E,e-Visa
+SYN_B,SYN_A,Visa-Free
+SYN_B,SYN_C,Visa-Free
+SYN_B,SYN_D,e-Visa
+SYN_B,SYN_E,Conditional Access
+SYN_C,SYN_A,Visa-Free
+SYN_C,SYN_B,Visa Required
+SYN_C,SYN_D,e-Visa
+SYN_C,SYN_E,Entry Not Permitted
+SYN_D,SYN_A,Visa Required
+SYN_D,SYN_B,Visa Required
+SYN_D,SYN_C,Visa Required
+SYN_D,SYN_E,Visa-Free
+SYN_E,SYN_A,Visa Required
+SYN_E,SYN_B,e-Visa
+SYN_E,SYN_C,Visa Required
+SYN_E,SYN_D,Visa on Arrival
