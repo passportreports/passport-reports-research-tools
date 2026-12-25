@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use these verification tools or methodology references in academic research, please cite Passport Reports as below."
+type: software
+title: "Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities"
+abstract: "Open-source Python utilities and synthetic validation fixtures for reproducing Passport Reports mobility scores (Visa-Free + eTA + Visa on Arrival), multi-tier deterministic tie-breaking, narrow and broad visa reciprocity metrics, and cross-version dataset diffs."
+version: "1.0.0"
+date-released: "2026-12-25"
+license: MIT
+url: "https://www.passportreports.com/passport-reports-methodology/"
+repository-code: "https://github.com/passportreports/passport-reports-research-tools"
+authors:
+  - name: "Passport Reports"
+    website: "https://www.passportreports.com"
+    email: "research@passportreports.com"
+  - family-names: "Kalaycı"
+    given-names: "Muaz"
+    affiliation: "Passport Reports"
+    orcid: "https://orcid.org/0009-0000-3961-9159"
+keywords:
+  - passport rankings
+  - passport mobility
+  - visa requirements
+  - electronic travel authorization
+  - visa reciprocity
+  - visa policy asymmetry
+  - global mobility
+  - visa policy datasets
+  - mobility data
+  - international travel restrictions
+  - border policy
+  - reproducible research
+references:
+  - type: report
+    title: "Passport Reports Research Methodology: Global Passport Index Scoring, Visa Classification, Reciprocity, and Data Governance (Version 1.0)"
+    authors:
+      - name: "Passport Reports"
+    year: 2026
+    doi: "10.5281/zenodo.25635682"
+    url: "https://zenodo.org/records/25635682"
+  - type: generic
+    title: "Passport Reports Q1 2027 Global Visa Policy Change Analysis Pre-Registration"
+    authors:
+      - name: "Passport Reports"
+      - family-names: "Kalaycı"
+        given-names: "Muaz"
+        orcid: "https://orcid.org/0009-0000-3961-9159"
+    year: 2026
+    doi: "10.17605/OSF.IO/3FNRP"
+    url: "https://osf.io/3fnrp/overview"
