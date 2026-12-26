@@ -38,10 +38,22 @@ class RankedPassport:
 
 def load_ranking_csv(path: Path) -> List[PassportRow]:
     rows: List[PassportRow] = []
-    with path.open("r", encoding="utf-8", newline="") as handle:
-        for item in csv.DictReader(handle):
+    seen = set()
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle, strict=True)
+        names = reader.fieldnames or []
+        required = {"code", "country", "visa_free", "eta", "visa_on_arrival"}
+        if not required <= set(names) or len(set(names)) != len(names):
+            raise ValueError(f"{path}: missing or duplicate ranking column")
+        for item in reader:
+            if None in item or None in item.values():
+                raise ValueError(f"{path}:{reader.line_num}: row does not match header")
+            code = item["code"].strip()
+            if not code or code in seen:
+                raise ValueError(f"{path}:{reader.line_num}: empty or duplicate passport code {code!r}")
+            seen.add(code)
             rows.append(PassportRow(
-                code=item["code"].strip(),
+                code=code,
                 country=item["country"].strip(),
                 visa_free=int(item["visa_free"]),
                 eta=int(item["eta"]),
