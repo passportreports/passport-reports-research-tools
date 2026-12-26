@@ -10,7 +10,7 @@ All CSV files under `data/` (`synthetic_rankings_v1.csv`, `synthetic_rankings_v2
 
 ## Official Passport Reports Research Datasets
 
-Official archived research datasets produced by Passport Reports are published with persistent DOIs on institutional data repositories (primarily Harvard Dataverse) and carry their own explicit dataset-level license and citation metadata (such as Creative Commons Attribution 4.0 International, CC BY 4.0, where specified on the archival record).
+Passport Reports plans to archive datasets D1–D4 on Harvard Dataverse, each with a persistent DOI. Once released, consult each dataset record for its license and citation terms. The records below describe the research methodology and the preregistered study.
 
 - **Research Methodology (v1.0, CC BY 4.0):** https://doi.org/10.5281/zenodo.25635682
 - **Q1 2027 Pre-Registration (OSF Registries):** https://doi.org/10.17605/OSF.IO/3FNRP

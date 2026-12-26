@@ -3,8 +3,8 @@ message: "If you use these verification tools or methodology references in acade
 type: software
 title: "Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities"
 abstract: "Open-source Python utilities and synthetic validation fixtures for reproducing Passport Reports mobility scores (Visa-Free + eTA + Visa on Arrival), multi-tier deterministic tie-breaking, narrow and broad visa reciprocity metrics, and cross-version dataset diffs."
-version: "1.0.0"
-date-released: "2026-12-25"
+version: "1.0.1"
+date-released: "2026-12-26"
 license: MIT
 url: "https://www.passportreports.com/passport-reports-methodology/"
 repository-code: "https://github.com/passportreports/passport-reports-research-tools"

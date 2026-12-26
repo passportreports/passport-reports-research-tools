@@ -11,7 +11,7 @@ This repository accompanies the **Passport Reports Research Methodology (Version
 3. **Narrow vs. Broad Reciprocity** and one-way visa policy asymmetry across directed origin–destination matrices.
 4. **Snapshot version diffing**, separating substantive policy transitions (`Last Updated`) from unchanged verification checks (`Last Checked`).
 
-> **Data Scope Notice:** No live production visa records or full 199 × 199 country matrices are stored in this repository. All files in `data/` are synthetic test fixtures (`SYN_A`–`SYN_H`) used strictly for automated verification. Official archived research datasets are published separately under persistent DOIs on institutional data repositories (see `DATA_LICENSE.md`).
+> **Data Scope Notice:** No live production visa records or full 199 × 199 country matrices are stored in this repository. All files in `data/` are synthetic test fixtures (`SYN_A`–`SYN_H`) used strictly for automated verification. Passport Reports plans to archive datasets D1–D4 separately on Harvard Dataverse (see `DATA_LICENSE.md`). The Zenodo DOI identifies the methodology and the OSF DOI identifies the preregistration.
 
 ## Repository Structure
 
@@ -31,6 +31,7 @@ passport-reports-research-tools/
 ├── src/
 │   ├── scoring.py                                     # Mobility Score & deterministic tie-breaking CLI
 │   ├── diff_versions.py                               # Snapshot comparison CLI (rankings & matrices)
+│   ├── visa_matrix.py                                 # Shared visa category and route validation
 │   └── reciprocity.py                                 # Narrow & broad reciprocity analyzer CLI
 └── tests/
     └── test_tools.py                                  # Automated verification suite (unittest)
@@ -57,6 +58,18 @@ python3 src/diff_versions.py --mode matrix data/synthetic_matrix_v1.csv data/syn
 python3 src/reciprocity.py data/synthetic_matrix_v1.csv
 ```
 
+## Interpreting the results
+
+**Visa reciprocity.** Supply one directed route per row with `origin`, `destination` and `category`. Use consistent country codes across both directions and snapshots. API keys such as `visa-free`, `eta`, `visa-on-arrival` and `visa-required` match their display labels. The remaining categories are `e-visa`, `conditional-access` and `entry-not-permitted`. The parser accepts spaces, hyphens and underscores in category names.
+
+Each unordered pair needs two resolved directions. Blank or missing categories, unverified records, routes under review and missing reverse routes are excluded from the denominator. The optional `verification_status` column can flag a provisional category as unverified or under review. The output includes `excluded_pairs` when any observed pairs are excluded. Self-routes are ignored. Unknown categories and conflicting duplicates raise an error.
+
+Narrow reciprocity counts two visa-free directions and is a subset of broad reciprocity. The broad, asymmetric and mutually restricted counts sum to `unordered_pairs`.
+
+**Snapshot comparison.** The ranking comparison reports additions, removals, rank shifts and changes to all seven category counts, even when the Mobility Score stays constant. A positive rank delta means a move toward first place. Deltas are undefined for additions and removals.
+
+Matrix comparisons report changes in normalized categories, review status, `last_updated` and extra rule fields such as `stay_days`. Use matching schemas and reserve extra columns for policy attributes. Verification dates (`last_checked`), publication dates (`publication_date`) and snapshot identifiers (`data_version`) are ignored. A record appearing, disappearing or entering review does not by itself establish a legal change.
+
 ## Related Scholarly Records & Official Pages
 
 - **Research Methodology (v1.0, Zenodo):** [doi.org/10.5281/zenodo.25635682](https://doi.org/10.5281/zenodo.25635682) (Concept DOI: `10.5281/zenodo.25635681`)
@@ -75,4 +88,4 @@ python3 src/reciprocity.py data/synthetic_matrix_v1.csv
 
 Use GitHub's **Cite this repository** button (`CITATION.cff`) or cite as:
 
-> Passport Reports. (2026). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.0.0) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools
+> Passport Reports, & Kalaycı, M. (2026). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.0.1) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools
