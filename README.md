@@ -74,7 +74,7 @@ Matrix comparisons report changes in normalized categories, review status, `last
 
 - **Research Methodology (v1.0, Zenodo):** [doi.org/10.5281/zenodo.25635682](https://doi.org/10.5281/zenodo.25635682) (Concept DOI: `10.5281/zenodo.25635681`)
 - **Q1 2027 Visa Policy Analysis Pre-Registration (OSF Registries):** [doi.org/10.17605/OSF.IO/3FNRP](https://doi.org/10.17605/OSF.IO/3FNRP)
-- **Verification & eTA vs. e-Visa Protocol (protocols.io):** [Five-Stage Official Source Verification Protocol](https://www.protocols.io/view/five-stage-official-source-verification-and-eta-vs-ku4acwysf)
+- **Verification & eTA vs. e-Visa Protocol (protocols.io):** [Five-Stage Official Source Verification Protocol](https://www.protocols.io/view/five-stage-official-source-verification-and-eta-vs-ku4acwysf) · [DOI 10.17504/protocols.io.61ge6pymol47/v1](https://doi.org/10.17504/protocols.io.61ge6pymol47/v1)
 - **Official Platform & Documentation:**
   - [Passport Reports](https://www.passportreports.com/) · [About](https://www.passportreports.com/about/) · [Methodology](https://www.passportreports.com/passport-reports-methodology/)
   - [Contact](https://www.passportreports.com/contact/) · [Disclaimer](https://www.passportreports.com/passport-reports-disclaimer/) · [Terms of Use](https://www.passportreports.com/passport-reports-terms-of-use/) · [Privacy Policy](https://www.passportreports.com/passport-reports-privacy-policy/)
