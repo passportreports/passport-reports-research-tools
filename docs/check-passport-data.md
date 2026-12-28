@@ -2,11 +2,18 @@
 
 The two command-line tools read files on your computer. They make no network requests and change no data. Keep downloaded data outside the software repository. Existing scoring, reciprocity and version comparison commands continue to use their original inputs.
 
-## Inputs
+## Check the public release
 
-Use Python 3.10 or later. Put one release CSV in each of four folders named D1, D2, D3 and D4. The table reader ignores dictionary.csv. Both the Kaggle and Harvard Dataverse folder layouts work. Install PyArrow only for the optional Parquet comparison. Each Parquet file belongs under its matching D1–D4 folder in a data subfolder.
+Use Python 3.10 or later. Install PyArrow for CSV and Parquet comparisons. From the repository root, pass the public ZIP directly to the validator. It reads both formats without extracting files. You can also pass the folder that contains Kaggle and Hugging-Face after unpacking the ZIP.
 
-Run these commands from the repository root with the prepared dataset folders alongside the repository.
+```sh
+python -m pip install pyarrow
+python src/check_passport_data.py ../Passport-Reports-2026-D1-D4-v1.0-Public.zip
+```
+
+## Check separate downloads
+
+Put one CSV in each D1–D4 folder under Kaggle or Harvard-Dataverse. The reader skips dictionary.csv. CSV-only checks need only the Python standard library. For a comparison, keep each Parquet file directly in its D1–D4 folder under Hugging-Face or in the older data subfolder. If both locations contain the same filename, the files must be identical. The validator stops on missing or ambiguous tables.
 
 ```sh
 python -m unittest discover -s tests -p 'test_passport_data.py'
