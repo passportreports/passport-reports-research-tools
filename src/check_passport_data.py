@@ -5,6 +5,7 @@ import csv
 import itertools
 import json
 import re
+import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -32,16 +33,49 @@ def require(ok, reason):
 
 
 def one_file(folder, ext):
-    paths = [p for p in folder.glob("*." + ext) if p.name != "dictionary.csv"]
-    require(len(paths) == 1, f"Expected one {ext} table in {folder}")
+    """Look only in the published folder and the legacy Parquet subfolder."""
+    locations = [folder]
+    if ext == "parquet":
+        locations.append(folder / "data")
+    matches = []
+    for location in locations:
+        if location.is_dir():
+            matches.append([p for p in location.iterdir()
+                            if p.is_file() and p.name.endswith("." + ext)
+                            and p.name != "dictionary.csv"])
+        else:
+            matches.append([])
+    paths = list(itertools.chain.from_iterable(matches))
+    # Earlier instructions asked readers to copy the file into data/.
+    if len(matches) == 2 and all(len(group) == 1 for group in matches):
+        if paths[0].name == paths[1].name and paths[0].read_bytes() == paths[1].read_bytes():
+            return paths[0]
+    require(len(paths) == 1, f"Expected one {ext} table in {folder}, found {len(paths)}")
     return paths[0]
 
 
 def read_tables(base: Path, parquet: Path | None = None):
+    """Read the public ZIP in place, its extracted root, or separate folders."""
+    if base.is_file() and base.suffix.lower() == ".zip":
+        require(parquet is None, "The public ZIP already includes the Parquet folder")
+        with zipfile.ZipFile(base) as archive:
+            root = zipfile.Path(archive)
+            return _read_tables(root / "Kaggle", root / "Hugging-Face")
+    if (base / "Kaggle").is_dir() and (base / "Hugging-Face").is_dir():
+        return _read_tables(base / "Kaggle", parquet or base / "Hugging-Face")
+    return _read_tables(base, parquet)
+
+
+def _read_tables(base, parquet):
+    if parquet is not None:
+        try:
+            import pyarrow.parquet as pq
+        except ImportError as exc:
+            raise ValueError("Install PyArrow to compare Parquet files") from exc
     tables = {}
     for dataset, header in HEADERS.items():
         file = one_file(base / dataset, "csv")
-        with file.open(encoding="utf-8-sig", newline="") as stream:
+        with file.open("r", encoding="utf-8-sig", newline="") as stream:
             reader = csv.DictReader(stream)
             require(reader.fieldnames == header.split(), f"{dataset} columns or column order")
             entries = []
@@ -53,10 +87,10 @@ def read_tables(base: Path, parquet: Path | None = None):
                     row[key] = int(row[key])
                 entries.append(row)
             tables[dataset] = entries
-        if parquet:
-            import pyarrow.parquet as pq
-            counterpart = one_file(parquet / dataset / "data", "parquet")
-            tab = pq.read_table(counterpart)
+        if parquet is not None:
+            counterpart = one_file(parquet / dataset, "parquet")
+            with counterpart.open("rb") as source:
+                tab = pq.read_table(source)
             require(tab.column_names == header.split(), dataset + " Parquet schema mismatch")
             require(tab.to_pylist() == entries, dataset + " CSV and Parquet differ")
     return tables
@@ -193,10 +227,14 @@ def verify(tables):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv_root", type=Path, help="Folder containing D1 through D4 subfolders")
-    parser.add_argument("--parquet-root", type=Path)
+    parser.add_argument("csv_root", type=Path, help="Public ZIP, extracted release, or D1–D4 CSV folder")
+    parser.add_argument("--parquet-root", type=Path, help="D1–D4 Parquet folder for separate downloads")
     args = parser.parse_args()
-    print(json.dumps(verify(read_tables(args.csv_root,args.parquet_root)), indent=2, sort_keys=True))
+    try:
+        result = verify(read_tables(args.csv_root, args.parquet_root))
+    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
