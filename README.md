@@ -87,6 +87,8 @@ Matrix comparisons report changes in normalized categories, review status, `last
 
 ## Related Scholarly Records & Official Pages
 
+- [Global Passport Report 2026](https://doi.org/10.5281/zenodo.25716730) (book, PDF and EPUB)
+- [Passport Ranking and Visa Requirements, 2026. Research Supplements](https://doi.org/10.6084/m9.figshare.35502739) (tables and code)
 - **Research Methodology (v1.0, Zenodo):** [doi.org/10.5281/zenodo.25635682](https://doi.org/10.5281/zenodo.25635682) (Concept DOI: `10.5281/zenodo.25635681`)
 - **Q1 2027 Visa Policy Analysis Pre-Registration (OSF Registries):** [doi.org/10.17605/OSF.IO/3FNRP](https://doi.org/10.17605/OSF.IO/3FNRP)
 - **Verification & eTA vs. e-Visa Protocol (protocols.io):** [Five-Stage Official Source Verification Protocol](https://www.protocols.io/view/five-stage-official-source-verification-and-eta-vs-ku4acwysf) · [DOI 10.17504/protocols.io.61ge6pymol47/v1](https://doi.org/10.17504/protocols.io.61ge6pymol47/v1)

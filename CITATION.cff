@@ -30,6 +30,20 @@ keywords:
   - border policy
   - reproducible research
 references:
+  - type: book
+    title: "Global Passport Report 2026: Visa Access & Global Mobility"
+    authors:
+      - name: "Passport Reports"
+    year: 2026
+    doi: "10.5281/zenodo.25716730"
+    url: "https://zenodo.org/records/25716730"
+  - type: dataset
+    title: "Passport Ranking and Visa Requirements, 2026. Research Supplements"
+    authors:
+      - name: "Passport Reports"
+    year: 2026
+    doi: "10.6084/m9.figshare.35502739"
+    url: "https://doi.org/10.6084/m9.figshare.35502739"
   - type: report
     title: "Passport Reports Research Methodology: Global Passport Index Scoring, Visa Classification, Reciprocity, and Data Governance (Version 1.0)"
     authors:
