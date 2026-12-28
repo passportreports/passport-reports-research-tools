@@ -2,12 +2,23 @@
 
 Open-source Python verification utilities, citation metadata, and methodological documentation maintained by **Passport Reports** for reproducible research on global passport rankings, cross-border mobility, bilateral visa requirements, electronic travel authorizations (eTA), and visa policy reciprocity.
 
+## Passport ranking and visa requirements data
+
+The 2026 year-end passport index covers 199 ordinary passports and 39,402 international routes. The [validation and comparison guide](docs/check-passport-data.md) shows how to check all four tables and compare passport rank with Mobility Score over time.
+
+- Bilateral Visa Requirements, 2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026) · [Parquet](https://huggingface.co/datasets/passportreports/visa-requirements-2026)
+- Global Passport and Visitor Rankings, 2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026) · [Parquet](https://huggingface.co/datasets/passportreports/passport-rankings-2026)
+- Visa Reciprocity and One-Way Access, 2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026) · [Parquet](https://huggingface.co/datasets/passportreports/visa-reciprocity-2026)
+- Passport Rankings and Mobility Scores, 2020–2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026) · [Parquet](https://huggingface.co/datasets/passportreports/passport-history-2020-2026)
+
+In the global ranking, identical access profiles share a rank. Alphabetical order only determines the display order within a tie. The [Passport Reports Space](https://huggingface.co/spaces/passportreports/passport-reports) links the four data cards. [Data usage terms](https://www.passportreports.com/passport-reports-data-license/) apply to the published tables.
+
 ## Overview
 
 This repository accompanies the **Passport Reports Research Methodology (Version 1.0)** and enables independent researchers, data journalists, and reviewers to verify:
 
 1. **Mobility Score computation** (`Mobility Score = Visa-Free + eTA + Visa on Arrival`), confirming that `e-Visa`, `Visa Required`, `Entry Not Permitted`, and `Conditional Access` are excluded from the score.
-2. **Deterministic multi-tier tie-breaking** (`Mobility Score` → `Visa-Free` → `eTA` → `Visa on Arrival` → alphabetical country name).
+2. **Ordering in the synthetic examples** (`Mobility Score` → `Visa-Free` → `eTA` → `Visa on Arrival` → alphabetical country name).
 3. **Narrow vs. Broad Reciprocity** and one-way visa policy asymmetry across directed origin–destination matrices.
 4. **Snapshot version diffing**, separating substantive policy transitions (`Last Updated`) from unchanged verification checks (`Last Checked`).
 
@@ -22,6 +33,7 @@ passport-reports-research-tools/
 ├── LICENSE                                            # MIT License (code and synthetic fixtures only)
 ├── README.md                                          # Documentation and usage guide
 ├── docs/
+│   ├── check-passport-data.md                         # Guide to the published tables
 │   └── Passport-Reports-Research-Methodology-v1.0.pdf # Archived technical methodology (Zenodo v1.0)
 ├── data/
 │   ├── synthetic_rankings_v1.csv                      # Synthetic ranking fixture (v1)
@@ -29,17 +41,20 @@ passport-reports-research-tools/
 │   ├── synthetic_matrix_v1.csv                        # Synthetic directed bilateral matrix (v1)
 │   └── synthetic_matrix_v2.csv                        # Synthetic directed bilateral matrix (v2)
 ├── src/
+│   ├── check_passport_data.py                         # Cross-check the four published tables
+│   ├── compare_passports.py                           # Compare passport rank and Mobility Score
 │   ├── scoring.py                                     # Mobility Score & deterministic tie-breaking CLI
 │   ├── diff_versions.py                               # Snapshot comparison CLI (rankings & matrices)
 │   ├── visa_matrix.py                                 # Shared visa category and route validation
 │   └── reciprocity.py                                 # Narrow & broad reciprocity analyzer CLI
 └── tests/
+    ├── test_passport_data.py                          # Checks for the published table formats
     └── test_tools.py                                  # Automated verification suite (unittest)
 ```
 
 ## Quick Start
 
-Requires **Python 3.9+** with zero external dependencies (Python standard library only).
+Use **Python 3.10 or later** for the full test suite and the [published data checks](docs/check-passport-data.md). The original synthetic examples below support Python 3.9 or later.
 
 ```bash
 # 1. Run the automated verification suite
@@ -82,7 +97,7 @@ Matrix comparisons report changes in normalized categories, review status, `last
 ## Licensing
 
 - **Software Code & Synthetic Fixtures:** Released under the **MIT License** (`LICENSE`).
-- **Research Datasets & Editorial Content:** Governed separately by official dataset DOIs and Passport Reports terms (`DATA_LICENSE.md`).
+- **Research Datasets & Editorial Content:** See the [Passport Reports data terms](https://www.passportreports.com/passport-reports-data-license/) and [data license notes](DATA_LICENSE.md).
 
 ## Citation
 
