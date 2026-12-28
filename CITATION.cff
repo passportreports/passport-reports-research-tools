@@ -47,3 +47,14 @@ references:
     year: 2026
     doi: "10.17605/OSF.IO/3FNRP"
     url: "https://osf.io/3fnrp/overview"
+  - type: generic
+    title: "Five-Stage Official Source Verification and eTA vs. e-Visa Classification Protocol for Bilateral Passport Mobility Datasets"
+    authors:
+      - name: "Passport Reports"
+      - family-names: "Kalayci"
+        given-names: "Muaz"
+        orcid: "https://orcid.org/0009-0000-3961-9159"
+    year: 2026
+    version: "1"
+    doi: "10.17504/protocols.io.61ge6pymol47/v1"
+    url: "https://doi.org/10.17504/protocols.io.61ge6pymol47/v1"
