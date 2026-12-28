@@ -1,6 +1,10 @@
 # Passport Reports Research Tools
 
-Open-source Python verification utilities, citation metadata, and methodological documentation maintained by **Passport Reports** for reproducible research on global passport rankings, cross-border mobility, bilateral visa requirements, electronic travel authorizations (eTA), and visa policy reciprocity.
+[![Research checks](https://github.com/passportreports/passport-reports-research-tools/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/passportreports/passport-reports-research-tools/actions/workflows/checks.yml)
+
+Use these Python tools to verify a passport ranking, compare Mobility Scores or measure visa reciprocity. [Passport Reports](https://www.passportreports.com/) publishes CSV and Parquet editions of the same four research tables. The tools check both formats locally.
+
+[Dataset index](datasets.json) · [Research and AI guide](RESEARCH.md) · [Field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json) · [Citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json) · [MCP tools](https://mcp.passportreports.com/docs)
 
 ## Passport ranking and visa requirements data
 
@@ -22,12 +26,15 @@ This repository accompanies the **Passport Reports Research Methodology (Version
 3. **Narrow vs. Broad Reciprocity** and one-way visa policy asymmetry across directed origin–destination matrices.
 4. **Snapshot version diffing**, separating substantive policy transitions (`Last Updated`) from unchanged verification checks (`Last Checked`).
 
-> **Data Scope Notice:** No live production visa records or full 199 × 199 country matrices are stored in this repository. All files in `data/` are synthetic test fixtures (`SYN_A`–`SYN_H`) used strictly for automated verification. Passport Reports plans to archive datasets D1–D4 separately on Harvard Dataverse (see `DATA_LICENSE.md`). The Zenodo DOI identifies the methodology and the OSF DOI identifies the preregistration.
+> **Data Scope Notice:** No live production visa records or full 199 × 199 country matrices are stored in this repository. All files in `data/` are synthetic test fixtures (`SYN_A`–`SYN_H`) used strictly for automated verification. For the published tables, follow the Kaggle and Hugging Face links above. See [data terms](DATA_LICENSE.md) for reuse and attribution.
 
 ## Repository Structure
 
 ```text
 passport-reports-research-tools/
+├── datasets.json                                      # Sources and checksums for D1–D4
+├── RESEARCH.md                                        # Source selection, MCP and citation guide
+├── check_catalog.py                                   # Data index consistency checks
 ├── CITATION.cff                                       # Machine-readable academic citation metadata
 ├── DATA_LICENSE.md                                    # Separation of MIT code license vs. data terms
 ├── LICENSE                                            # MIT License (code and synthetic fixtures only)
@@ -103,6 +110,8 @@ Matrix comparisons report changes in normalized categories, review status, `last
 
 ## Citation
 
+Cite the data behind a finding using the [dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json). The software has a separate citation.
+
 Use GitHub's **Cite this repository** button (`CITATION.cff`) or cite as:
 
-> Passport Reports, & Kalaycı, M. (2026). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.0.1) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools
+> Passport Reports, & Kalaycı, M. (2026). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.1.0) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools

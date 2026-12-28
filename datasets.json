@@ -1,0 +1,163 @@
+{
+  "publisher": "Passport Reports",
+  "edition": "2026 year-end",
+  "scope": "Ordinary passports for short tourist visits. Includes scheduled year-end changes.",
+  "schema": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json",
+  "citations": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json",
+  "examples": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/examples.json",
+  "methodology": "https://www.passportreports.com/passport-reports-methodology/",
+  "license": "https://www.passportreports.com/passport-reports-data-license/",
+  "ai_use": "AI tools are welcome to index our guides, metadata and examples and use individual facts in answers. Cite Passport Reports and link to the dataset. For bulk use, model training or data products, contact us for written permission.",
+  "contact": "mailto:research@passportreports.com",
+  "mcp_documentation": "https://mcp.passportreports.com/docs",
+  "csv_note": "Keep NA for Namibia and XK for Kosovo as text. Use keep_default_na=False with pandas.",
+  "datasets": [
+    {
+      "id": "D1",
+      "title": "Bilateral Visa Requirements, 2026",
+      "version": "1.0",
+      "published": "2026-12-28",
+      "coverage": "2026",
+      "unit": "Directed passport–destination route",
+      "rows": 39402,
+      "primary_key": [
+        "passport_code",
+        "destination_code"
+      ],
+      "fields": [
+        "year",
+        "passport_code",
+        "passport",
+        "destination_code",
+        "destination",
+        "score_group",
+        "source_label",
+        "mobility_point"
+      ],
+      "csv": {
+        "filename": "visa-requirements-2026.csv",
+        "landing_page": "https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026",
+        "sha256": "0b760ff1220a9b6c0c20a6e1412b30d6e7c254d02b53c237d97a21884862f6dd"
+      },
+      "parquet": {
+        "filename": "visa-requirements-2026.parquet",
+        "landing_page": "https://huggingface.co/datasets/passportreports/visa-requirements-2026",
+        "pinned_url": "https://huggingface.co/datasets/passportreports/visa-requirements-2026/resolve/7f8aabf621ba1dfcd5bb85f672e0c42aad6f1f19/visa-requirements-2026.parquet",
+        "sha256": "7ffe8601218935fc15f0920eae6060727399cbf03625f9993f077aa642519cd3"
+      },
+      "croissant": "https://huggingface.co/api/datasets/passportreports/visa-requirements-2026/croissant",
+      "citation": "Passport Reports (2026). Bilateral Visa Requirements, 2026. Version 1.0 [Data set]."
+    },
+    {
+      "id": "D2",
+      "title": "Global Passport and Visitor Rankings, 2026",
+      "version": "1.0",
+      "published": "2026-12-28",
+      "coverage": "2026",
+      "unit": "Jurisdiction on a list",
+      "rows": 2620,
+      "primary_key": [
+        "list_id",
+        "code"
+      ],
+      "fields": [
+        "year",
+        "scope",
+        "list_id",
+        "list_name",
+        "code",
+        "country",
+        "list_rank",
+        "global_rank",
+        "mobility_score",
+        "count_direction",
+        "visa_free",
+        "eta",
+        "visa_on_arrival",
+        "visa_required",
+        "access_count"
+      ],
+      "csv": {
+        "filename": "passport-rankings-2026.csv",
+        "landing_page": "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026",
+        "sha256": "ceee500181fea509310e9c1d0ca36c5b7b8a3f685976aa678156f022d8801e6f"
+      },
+      "parquet": {
+        "filename": "passport-rankings-2026.parquet",
+        "landing_page": "https://huggingface.co/datasets/passportreports/passport-rankings-2026",
+        "pinned_url": "https://huggingface.co/datasets/passportreports/passport-rankings-2026/resolve/3081cb70c60af94fcef6556893089e8b43b7acf8/passport-rankings-2026.parquet",
+        "sha256": "e24acffc728732b9252f735385255999ae58b0d39e6716d0a32d798a49284311"
+      },
+      "croissant": "https://huggingface.co/api/datasets/passportreports/passport-rankings-2026/croissant",
+      "citation": "Passport Reports (2026). Global Passport and Visitor Rankings, 2026. Version 1.0 [Data set]."
+    },
+    {
+      "id": "D3",
+      "title": "Visa Reciprocity and One-Way Access, 2026",
+      "version": "1.0",
+      "published": "2026-12-28",
+      "coverage": "2026",
+      "unit": "Unordered pair of jurisdictions",
+      "rows": 19701,
+      "primary_key": [
+        "code_a",
+        "code_b"
+      ],
+      "fields": [
+        "year",
+        "code_a",
+        "country_a",
+        "code_b",
+        "country_b",
+        "visa_free_direction",
+        "mobility_direction"
+      ],
+      "csv": {
+        "filename": "visa-reciprocity-2026.csv",
+        "landing_page": "https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026",
+        "sha256": "b62f155756e3485e1642d9f57e2a14172eb0a9a5bb39d9b811eebd7c9f3242c6"
+      },
+      "parquet": {
+        "filename": "visa-reciprocity-2026.parquet",
+        "landing_page": "https://huggingface.co/datasets/passportreports/visa-reciprocity-2026",
+        "pinned_url": "https://huggingface.co/datasets/passportreports/visa-reciprocity-2026/resolve/7509cc733cbcbb5d8710a82f1bd0404bbdbd176e/visa-reciprocity-2026.parquet",
+        "sha256": "a7d958f1ed5ae8a2603c98bc3bda9fdaea16d5546caeea091ead60dbafa81197"
+      },
+      "croissant": "https://huggingface.co/api/datasets/passportreports/visa-reciprocity-2026/croissant",
+      "citation": "Passport Reports (2026). Visa Reciprocity and One-Way Access, 2026. Version 1.0 [Data set]."
+    },
+    {
+      "id": "D4",
+      "title": "Passport Rankings and Mobility Scores, 2020–2026",
+      "version": "1.0",
+      "published": "2026-12-28",
+      "coverage": "2020/2026",
+      "unit": "Passport in a reference year",
+      "rows": 1393,
+      "primary_key": [
+        "year",
+        "code"
+      ],
+      "fields": [
+        "year",
+        "code",
+        "country",
+        "global_rank",
+        "mobility_score"
+      ],
+      "csv": {
+        "filename": "passport-history-2020-2026.csv",
+        "landing_page": "https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026",
+        "sha256": "ac24447e41682f613b3f39eaa5dbd0ef3ebe76506598307a517be3edca4aa552"
+      },
+      "parquet": {
+        "filename": "passport-history-2020-2026.parquet",
+        "landing_page": "https://huggingface.co/datasets/passportreports/passport-history-2020-2026",
+        "pinned_url": "https://huggingface.co/datasets/passportreports/passport-history-2020-2026/resolve/6bf9f1227f08ef9473e772a42358441d2b6cdb85/passport-history-2020-2026.parquet",
+        "sha256": "9676372056f4ac6945443d34c7bb3ef4525f0c9de3cb71e623b5582798854ac3"
+      },
+      "croissant": "https://huggingface.co/api/datasets/passportreports/passport-history-2020-2026/croissant",
+      "citation": "Passport Reports (2026). Passport Rankings and Mobility Scores, 2020–2026. Version 1.0 [Data set]."
+    }
+  ]
+}

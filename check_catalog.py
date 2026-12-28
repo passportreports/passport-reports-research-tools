@@ -1,0 +1,46 @@
+"""Check public metadata and the CSV reader using only synthetic data."""
+import csv
+import json
+import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from src.check_passport_data import HEADERS, read_tables
+
+ROOT = Path(__file__).resolve().parent
+
+
+def check(condition, label):
+    if not condition:
+        raise ValueError(label)
+
+
+def main():
+    catalog = json.loads((ROOT / "datasets.json").read_text(encoding="utf-8"))
+    docs = (ROOT / "README.md").read_text(encoding="utf-8")
+    entries = catalog["datasets"]
+    check([item["id"] for item in entries] == list(HEADERS), "Expected D1 through D4 in order")
+    with TemporaryDirectory() as temporary:
+        base = Path(temporary)
+        for item, expected in zip(entries, [199 * 198, 2620, 199 * 198 // 2, 199 * 7]):
+            key = item["id"]
+            fields = HEADERS[key].split()
+            check(item["rows"] == expected and item["fields"] == fields, key + " dimensions")
+            check(item["version"] == "1.0" and set(item["primary_key"]) <= set(fields), key + " version or key")
+            for fmt in ("csv", "parquet"):
+                file = item[fmt]
+                check(file["landing_page"] in docs and file["filename"].endswith("." + fmt), key + " source")
+                check(re.fullmatch("[a-f0-9]{64}", file["sha256"]), key + " checksum format")
+            folder = base / key
+            folder.mkdir()
+            with (folder / item["csv"]["filename"]).open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(fields)
+                writer.writerow(["NA" if "code" in field else "1" for field in fields])
+        for key, rows in read_tables(base).items():
+            codes = [v for col, v in rows[0].items() if "code" in col]
+            check(codes and all(code == "NA" for code in codes), key + " country code")
+    print("D1–D4 metadata, source links and literal NA codes passed.")
+
+
+if __name__ == "__main__":
+    main()
