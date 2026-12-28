@@ -24,6 +24,8 @@ python src/compare_passports.py ../Kaggle GB TR --start 2025 --end 2026
 
 ## Results
 
+To reproduce the four supplementary tables, follow the README and run `reproduce.py` in the [Figshare research supplements](https://doi.org/10.6084/m9.figshare.35502739). The [Global Passport Report 2026](https://doi.org/10.5281/zenodo.25716730) explains how the rankings and entry categories are defined.
+
 The validator prints aggregate counts as JSON. It checks the 2026 coverage and table layouts, two travel directions per pair, category labels and points, inbound and outbound totals, dense ranks, subgroup order, pair direction and the annual panel. An error stops the run. A successful run confirms internal consistency. It cannot verify future entry rules or changes to original source records. Use the release checksums to detect any change to a file.
 
 The comparison command reports start and end ranks and scores for two passports. Places gained equals starting rank minus ending rank. Score change equals ending score minus starting score. The route and visitor fields always refer to year-end 2026. In the pair output, A and B follow ascending code order even if the request reverses the codes.
