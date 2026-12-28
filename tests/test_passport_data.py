@@ -1,6 +1,9 @@
 """Only fictional names and fixtures. Run without any real dataset files."""
 import sys
 import unittest
+import zipfile
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
 import check_passport_data as pr
@@ -13,6 +16,73 @@ def fixture():
             for a,b,g,note,point in [
                 ("XA","XB","visa_free","No additional label",1),
                 ("XB","XA","visa_required","eVisa",0)]]
+
+
+class LayoutTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.direct = self.base / "example.parquet"
+        self.nested = self.base / "data" / "example.parquet"
+
+    def test_published_layout(self):
+        self.direct.touch()
+        self.assertEqual(pr.one_file(self.base, "parquet"), self.direct)
+
+    def test_legacy_layout(self):
+        self.nested.parent.mkdir()
+        self.nested.touch()
+        self.assertEqual(pr.one_file(self.base, "parquet"), self.nested)
+
+    def test_legacy_copy_must_match(self):
+        self.nested.parent.mkdir()
+        self.direct.write_bytes(b"first")
+        self.nested.write_bytes(b"first")
+        self.assertEqual(pr.one_file(self.base, "parquet"), self.direct)
+        self.nested.write_bytes(b"other")
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            pr.one_file(self.base, "parquet")
+
+    def test_missing_parquet(self):
+        with self.assertRaisesRegex(ValueError, "found 0"):
+            pr.one_file(self.base, "parquet")
+
+    def test_ambiguous_parquet(self):
+        self.direct.touch()
+        (self.base / "other.parquet").touch()
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            pr.one_file(self.base, "parquet")
+
+    def test_csv_dictionary(self):
+        (self.base / "dictionary.csv").touch()
+        table = self.base / "example.csv"
+        table.touch()
+        self.assertEqual(pr.one_file(self.base, "csv"), table)
+
+    def test_extracted_root(self):
+        for name in ("Kaggle", "Hugging-Face"):
+            (self.base / name).mkdir()
+        with patch.object(pr, "_read_tables") as read:
+            pr.read_tables(self.base)
+            read.assert_called_once_with(self.base / "Kaggle", self.base / "Hugging-Face")
+
+    def test_zip_is_read_in_place(self):
+        archive = self.base / "release.zip"
+        with zipfile.ZipFile(archive, "w") as out:
+            out.writestr("Kaggle/D1/table.csv", "name")
+            out.writestr("Hugging-Face/D1/table.parquet", b"sample")
+
+        def inspect(csv, parquet):
+            self.assertEqual(pr.one_file(csv / "D1", "csv").read_bytes(), b"name")
+            self.assertEqual(pr.one_file(parquet / "D1", "parquet").read_bytes(), b"sample")
+
+        with patch.object(pr, "_read_tables", side_effect=inspect) as read:
+            pr.read_tables(archive)
+            read.assert_called_once()
+        self.assertEqual(list(self.base.iterdir()), [archive])
+        with self.assertRaisesRegex(ValueError, "already includes"):
+            pr.read_tables(archive, self.base)
 
 
 class CheckTests(unittest.TestCase):
