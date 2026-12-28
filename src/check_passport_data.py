@@ -1,0 +1,203 @@
+"""Offline checks for Passport Reports D1–D4. Python 3.10 or later."""
+from __future__ import annotations
+import argparse
+import csv
+import itertools
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+CATEGORIES = ("visa_free", "eta", "visa_on_arrival", "visa_required")
+HEADERS = {
+    "D1": "year passport_code passport destination_code destination score_group source_label mobility_point",
+    "D2": "year scope list_id list_name code country list_rank global_rank mobility_score count_direction visa_free eta visa_on_arrival visa_required access_count",
+    "D3": "year code_a country_a code_b country_b visa_free_direction mobility_direction",
+    "D4": "year code country global_rank mobility_score",
+}
+NUMBERS = {"year", "mobility_point", "list_rank", "global_rank", "mobility_score", "access_count", *CATEGORIES}
+LABELS = {
+    "visa_required": {"Entry not permitted", "Entry restriction", "eVisa", "eVisitor", "eVisa (fast track)"},
+    "visa_on_arrival": {"eVisa Also Available", "EASE", "Exit-Entry Permit", "eVisa on Arrival"},
+    "visa_free": {"Arrival Card", "Tourist Card", "Digital Arrival Card", "E-Ticket", "EASE"},
+    "eta": {"Tourist Registration", "Pre-Enrollment", "Visa waiver registration", "eVisitor visa (Subclass 651)"},
+}
+SCOPES = {"global":1, "region":10, "institution":22, "visitor":2, "language":24,
+          "government":12, "currency":7, "population":1, "destination_access":5}
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def one_file(folder, ext):
+    paths = [p for p in folder.glob("*." + ext) if p.name != "dictionary.csv"]
+    require(len(paths) == 1, f"Expected one {ext} table in {folder}")
+    return paths[0]
+
+
+def read_tables(base: Path, parquet: Path | None = None):
+    tables = {}
+    for dataset, header in HEADERS.items():
+        file = one_file(base / dataset, "csv")
+        with file.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            require(reader.fieldnames == header.split(), f"{dataset} columns or column order")
+            entries = []
+            for row in reader:
+                where = f"{dataset} line {reader.line_num}"
+                require(None not in row and all(v and v.strip() == v for v in row.values()), where + " missing or malformed value")
+                for key in NUMBERS.intersection(row):
+                    require(re.fullmatch(r"0|[1-9][0-9]*", row[key]), where + " invalid integer in " + key)
+                    row[key] = int(row[key])
+                entries.append(row)
+            tables[dataset] = entries
+        if parquet:
+            import pyarrow.parquet as pq
+            counterpart = one_file(parquet / dataset / "data", "parquet")
+            tab = pq.read_table(counterpart)
+            require(tab.column_names == header.split(), dataset + " Parquet schema mismatch")
+            require(tab.to_pylist() == entries, dataset + " CSV and Parquet differ")
+    return tables
+
+
+def dense(profiles, descending=True):
+    ordered = sorted(set(profiles.values()), reverse=descending)
+    ranks = {key: i for i, key in enumerate(ordered, 1)}
+    return {c: ranks[key] for c, key in profiles.items()}
+
+
+def direction(forward, reverse):
+    if forward and reverse:
+        return "both"
+    if forward:
+        return "a_to_b"
+    return "b_to_a" if reverse else "neither"
+
+
+def profile(counts):
+    f, e, a = (counts[k] for k in CATEGORIES[:3])
+    return (f + e + a, f, e, a)
+
+
+def routes_check(entries):
+    labels, routes = {}, {}
+    outbound, inbound = defaultdict(Counter), defaultdict(Counter)
+    for row in entries:
+        a, b = row["passport_code"], row["destination_code"]
+        key = a, b
+        require(a != b and key not in routes, f"D1 domestic or duplicate route {key}")
+        for code, name in [(a, row["passport"]), (b, row["destination"])]:
+            require(re.fullmatch("[A-Z]{2}", code) and labels.setdefault(code, name) == name, f"D1 code or name {code}")
+        cat = row["score_group"]
+        require(row["year"] == 2026 and cat in CATEGORIES, f"D1 year or group {key}")
+        require(row["source_label"] in LABELS[cat] | {"No additional label"}, f"D1 label {key}")
+        require(row["mobility_point"] == int(cat != "visa_required"), f"D1 point {key}")
+        routes[key] = cat
+        outbound[a][cat] += 1
+        inbound[b][cat] += 1
+    require(len(labels) >= 2 and len(routes) == len(labels) * (len(labels)-1), "D1 missing route")
+    return labels, routes, outbound, inbound
+
+
+def reciprocity_check(entries, routes):
+    pairs = set()
+    totals = defaultdict(Counter)
+    for row in entries:
+        a, b = row["code_a"], row["code_b"]
+        require(a < b and (a,b) not in pairs, f"D3 pair order or duplicate {a} {b}")
+        require((a,b) in routes and (b,a) in routes, "D3 unknown pair")
+        pairs.add((a,b))
+        ab, ba = routes[a,b], routes[b,a]
+        for field, allowed in [("visa_free_direction", CATEGORIES[:1]), ("mobility_direction", CATEGORIES[:3])]:
+            result = direction(ab in allowed, ba in allowed)
+            require(row[field] == result, f"D3 direction mismatch {a} {b} {field}")
+            totals[field][result] += 1
+    require(2*len(pairs) == len(routes), "D3 missing pair")
+    return dict(totals)
+
+
+def yearly_changes(history, earlier, later):
+    old = {c for y,c in history if y == earlier}
+    new = {c for y,c in history if y == later}
+    require(old == new and old, "D4 unmatched passports")
+    changes = {}
+    for c in sorted(old):
+        old_rank, old_score = history[earlier,c]
+        new_rank, new_score = history[later,c]
+        changes[c] = (old_rank-new_rank, new_score-old_score)
+    return changes
+
+
+def verify(tables):
+    labels, routes, outbound, inbound = routes_check(tables["D1"])
+    require(len(labels) == 199, "D1 expected 199 passports")
+    passports = {c:profile(outbound[c]) for c in labels}
+    visitors = {c:profile(inbound[c]) for c in labels}
+    global_rank = dense(passports)
+    expected = {"global":global_rank, "welcoming":dense(visitors), "restrictive":dense(visitors,False)}
+    lists, info = defaultdict(dict), {}
+    for row in tables["D2"]:
+        c, key = row["code"], row["list_id"]
+        tag = row["scope"], row["list_name"]
+        pos = row["list_rank"]
+        require(row["year"] == 2026 and labels.get(c) == row["country"], f"D2 identity {key} {c}")
+        require(info.setdefault(key,tag) == tag and c not in lists[key], f"D2 list or duplicate {key} {c}")
+        lists[key][c] = pos
+        incoming = key in ("welcoming","restrictive")
+        require((tag[0] == "visitor") == incoming and (tag[0] == "global") == (key == "global"), f"D2 scope {key}")
+        require(row["count_direction"] == ("inbound" if incoming else "outbound"), f"D2 direction {key} {c}")
+        counts = (inbound if incoming else outbound)[c]
+        require(all(row[k] == counts[k] for k in CATEGORIES), f"D2 counts {key} {c}")
+        require(row["access_count"] == profile(counts)[0], f"D2 access {key} {c}")
+        require((row["global_rank"],row["mobility_score"]) == (global_rank[c],passports[c][0]), f"D2 passport {key} {c}")
+    for key, ranks in expected.items():
+        require(lists[key] == ranks, f"D2 ranking mismatch in {key}")
+    for key, group in lists.items():
+        if key in expected:
+            continue
+        require(sorted(group.values()) == list(range(1,len(group)+1)), f"D2 list positions {key}")
+        if info[key][0] != "population":
+            order = [global_rank[c] for c in sorted(group, key=group.get)]
+            require(order == sorted(order), f"D2 order {key}")
+        else:
+            require(set(group) == set(labels), "D2 population coverage")
+    require(len(tables["D2"]) == 2620 and Counter(x[0] for x in info.values()) == SCOPES, "D2 coverage")
+    pairs = reciprocity_check(tables["D3"], routes)
+    for row in tables["D3"]:
+        require(row["year"] == 2026 and all(labels[row["code_"+k]] == row["country_"+k] for k in "ab"), "D3 identity")
+    history = {}
+    for row in tables["D4"]:
+        y,c = row["year"],row["code"]
+        rank,score = row["global_rank"],row["mobility_score"]
+        require((y,c) not in history and labels.get(c) == row["country"], f"D4 identity {y} {c}")
+        require(1 <= rank <= len(labels) and 0 <= score < len(labels), f"D4 value {y} {c}")
+        history[y,c] = rank,score
+        if y == 2026:
+            require((rank,score) == (global_rank[c],passports[c][0]), f"D4 current rank or score {c}")
+    require(set(history) == set(itertools.product(range(2020,2027),labels)), "D4 incomplete panel")
+    for y in range(2020,2027):
+        rankscore = {}
+        for c in labels:
+            rank,score = history[y,c]
+            require(rankscore.setdefault(rank,score) == score, f"D4 shared score mismatch in {y}")
+        require(sorted(rankscore) == list(range(1,len(rankscore)+1)), f"D4 gap in ranks {y}")
+        require([rankscore[k] for k in sorted(rankscore)] == sorted(rankscore.values(), reverse=True), f"D4 rank order {y}")
+    change = yearly_changes(history,2025,2026)
+    return {"observations":{k:len(v) for k,v in tables.items()}, "lists":len(lists),
+            "outbound_routes":dict(Counter(routes.values())), "reciprocity":pairs,
+            "rank_changes":dict(Counter("up" if x>0 else "down" if x<0 else "same" for x,_ in change.values())),
+            "lower_scores":sum(y<0 for _,y in change.values())}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("csv_root", type=Path, help="Folder containing D1 through D4 subfolders")
+    parser.add_argument("--parquet-root", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(verify(read_tables(args.csv_root,args.parquet_root)), indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
