@@ -7,6 +7,7 @@ from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
 import check_passport_data as pr
+from compare_passports import compare
 
 
 def fixture():
@@ -16,6 +17,79 @@ def fixture():
             for a,b,g,note,point in [
                 ("XA","XB","visa_free","No additional label",1),
                 ("XB","XA","visa_required","eVisa",0)]]
+
+
+class SnapshotTests(unittest.TestCase):
+    def setUp(self):
+        # Two fictional passports exchange ranks between year-end and the snapshot.
+        self.data = {"D1": fixture(), "D2": [], "D3": [], "D4": []}
+        for row in self.data["D1"]:
+            row["year"] = 2027
+            code = row["passport_code"]
+            score = row["mobility_point"]
+            self.data["D2"].extend([
+                dict(year=2027, list_id="global", code=code, country=row["passport"],
+                     global_rank=2-score, mobility_score=score),
+                dict(year=2027, list_id="welcoming", code=code, access_count=1-score),
+            ])
+            for year in pr.ANNUAL_YEARS:
+                self.data["D4"].append(dict(year=year, code=code, country=row["passport"],
+                                            global_rank=1+score, mobility_score=1-score))
+        self.data["D3"].append(dict(year=2027, code_a="XA", code_b="XB",
+                                    visa_free_direction="a_to_b", mobility_direction="a_to_b"))
+
+    def test_snapshot_compared_with_last_annual_result(self):
+        result = compare(self.data, "XB", "XA")
+        self.assertEqual((result["start_year"], result["end_year"], result["end_source"]), (2026, 2027, "D2"))
+        a = result["passports"]["XA"]
+        self.assertEqual((a["places_gained"], a["score_change"], a["inbound_access_2027"]), (1, 1, 0))
+        self.assertEqual(result["routes_2027"]["XB_to_XA"]["mobility_point"], 0)
+        self.assertEqual(result["pair_2027"]["visa_free_direction"], "a_to_b")
+        self.assertEqual(max(row["year"] for row in self.data["D4"]), 2026)
+
+    def test_earlier_window_does_not_redate_routes(self):
+        result = compare(self.data, "XA", "XB", 2020, 2026)
+        self.assertEqual(result["end_source"], "D4")
+        self.assertEqual(result["passports"]["XA"]["end_score"], 0)
+        self.assertIn("routes_2027", result)
+        self.assertNotIn("routes_2026", result)
+
+    def test_archive_defaults_and_keys(self):
+        for key in ("D1", "D2", "D3"):
+            for row in self.data[key]:
+                row["year"] = 2026
+        result = compare(self.data, "XA", "XB")
+        self.assertEqual((result["start_year"], result["end_year"]), (2025, 2026))
+        self.assertIn("pair_2026", result)
+        self.assertIn("inbound_access_2026", result["passports"]["XB"])
+        with self.assertRaises(ValueError):
+            compare(self.data, "XA", "XB", 2026, 2027)
+
+    def test_mixed_snapshot_years(self):
+        for key in ("D1", "D2", "D3"):
+            with self.subTest(table=key):
+                self.data[key][-1]["year"] = 2026
+                with self.assertRaisesRegex(ValueError, key):
+                    pr.verify(self.data)
+                self.data[key][-1]["year"] = 2027
+
+    def test_unexpected_edition(self):
+        with self.assertRaisesRegex(ValueError, "expected 2026"):
+            pr.verify(self.data, 2026)
+        for row in self.data["D1"]:
+            row["year"] = 2028
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            pr.verify(self.data)
+
+    def test_invalid_comparison(self):
+        for args in [("XA", "XA", 2026, 2027), ("XA", "XZ", 2026, 2027),
+                     ("XA", "XB", 2027, 2027), ("XA", "XB", 2026, 2028)]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                compare(self.data, *args)
+
+    def test_substitute_history_rejected(self):
+        with self.assertRaisesRegex(ValueError, "D4 differs"):
+            pr.check_archive(self.data["D4"])
 
 
 class LayoutTests(unittest.TestCase):

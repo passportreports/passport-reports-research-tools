@@ -1,10 +1,32 @@
-# Check the four Passport Reports datasets
+# How to check passport rankings and visa requirements in Python
 
 The two command-line tools read files on your computer. They make no network requests and change no data. Keep downloaded data outside the software repository. Existing scoring, reciprocity and version comparison commands continue to use their original inputs.
 
-## Check the public release
+## Check a 2027 snapshot
 
-Use Python 3.10 or later. Install PyArrow for CSV and Parquet comparisons. From the repository root, pass the public ZIP directly to the validator. It reads both formats without extracting files. You can also pass the folder that contains Kaggle and Hugging-Face after unpacking the ZIP.
+Use Python 3.10 or later. In a local folder such as `../snapshot/Kaggle`, put one CSV in each of four subfolders.
+
+| Folder | Table | Coverage |
+| --- | --- | --- |
+| D1 | Bilateral visa requirements | 39,402 directed routes |
+| D2 | Passport and visitor rankings | 2,620 entries across 84 lists |
+| D3 | Visa reciprocity and one-way access | 19,701 pairs |
+| D4 | Annual passport rankings and Mobility Scores | 1,393 observations from 2020 through 2026 |
+
+Use D1–D3 from **one 2027 snapshot** and the [archived D4 table](https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026). Check the reference date and version in the source record first. The tables include a year but no quarter. Folder names in these commands are examples.
+
+```sh
+python src/check_passport_data.py ../snapshot/Kaggle --snapshot-year 2027
+python src/compare_passports.py ../snapshot/Kaggle GB TR --snapshot-year 2027
+```
+
+Both commands read the year from the rows. Passing `--snapshot-year 2027` also rejects an accidental selection of the 2026 archive. The validator checks D4 against the archived CSV checksum after sorting by year and code and normalizing CSV formatting. Keep [datasets.json](../datasets.json) in the repository root.
+
+For the 2027 comparison, the starting rank and score come from year-end 2026 in D4. The ending values come from the 2027 global list in D2. The tools leave D4 intact. To compare two completed years instead, specify `--start 2025 --end 2026`. The route and reciprocity fields still describe the supplied snapshot.
+
+## Reproduce the 2026 year-end release
+
+Install PyArrow for CSV and Parquet comparisons. From the repository root, pass the public ZIP directly to the validator. It reads both formats without extracting files. You can also pass the folder that contains Kaggle and Hugging-Face after unpacking the ZIP.
 
 ```sh
 python -m pip install pyarrow
@@ -13,12 +35,12 @@ python src/check_passport_data.py ../Passport-Reports-2026-D1-D4-v1.0-Public.zip
 
 ## Check separate downloads
 
-Put one CSV in each D1–D4 folder under Kaggle or Harvard-Dataverse. The reader skips dictionary.csv. CSV-only checks need only the Python standard library. For a comparison, keep each Parquet file directly in its D1–D4 folder under Hugging-Face or in the older data subfolder. If both locations contain the same filename, the files must be identical. The validator stops on missing or ambiguous tables.
+CSV-only checks need only the Python standard library. The reader skips `dictionary.csv`. To compare formats, put each Parquet file in the matching D1–D4 folder under `Hugging-Face` or in its older `data` subfolder. If both locations contain the same filename, the files must be identical. The validator stops on missing or ambiguous tables, incompatible column types or rows that differ in order or value.
 
 ```sh
 python -m unittest discover -s tests -p 'test_passport_data.py'
 python src/check_passport_data.py ../Kaggle
-python src/check_passport_data.py ../Harvard-Dataverse --parquet-root ../Hugging-Face
+python src/check_passport_data.py ../Kaggle --parquet-root ../Hugging-Face --snapshot-year 2026
 python src/compare_passports.py ../Kaggle GB TR --start 2025 --end 2026
 ```
 
@@ -26,8 +48,10 @@ python src/compare_passports.py ../Kaggle GB TR --start 2025 --end 2026
 
 To reproduce the four supplementary tables, follow the README and run `reproduce.py` in the [Figshare research supplements](https://doi.org/10.6084/m9.figshare.35502739). The [Global Passport Report 2026](https://doi.org/10.5281/zenodo.25716730) explains how the rankings and entry categories are defined.
 
-The validator prints aggregate counts as JSON. It checks the 2026 coverage and table layouts, two travel directions per pair, category labels and points, inbound and outbound totals, dense ranks, subgroup order, pair direction and the annual panel. An error stops the run. A successful run confirms internal consistency. It cannot verify future entry rules or changes to original source records. Use the release checksums to detect any change to a file.
+The validator checks both travel directions, category labels and points, inbound and outbound totals, shared ranks, subgroup order, reciprocity and the annual panel. A successful check confirms internal consistency. Verify entry rules with the relevant authority and use the release checksums to identify exact files.
 
-The comparison command reports start and end ranks and scores for two passports. Places gained equals starting rank minus ending rank. Score change equals ending score minus starting score. The route and visitor fields always refer to year-end 2026. In the pair output, A and B follow ascending code order even if the request reverses the codes.
+In the validator’s JSON, `rank_changes` counts passports moving up, down or staying in place. `lower_scores` counts passports losing points. The comparison is 2025 to 2026 for the archive, or year-end 2026 to the supplied 2027 snapshot.
+
+In the comparison output, `places_gained` equals starting rank minus ending rank. `score_change` equals ending score minus starting score. For a 2027 snapshot, `routes_2027`, `inbound_access_2027` and `pair_2027` describe the same edition. The archive retains the corresponding `_2026` keys. In each pair, A and B follow ascending code order even if the request reverses the codes.
 
 The Python tests use synthetic examples. The [Passport Reports data terms](https://www.passportreports.com/passport-reports-data-license/) govern research data separately from the code in this repository.

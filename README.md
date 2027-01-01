@@ -2,13 +2,21 @@
 
 [![Research checks](https://github.com/passportreports/passport-reports-research-tools/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/passportreports/passport-reports-research-tools/actions/workflows/checks.yml)
 
-Use these Python tools to verify a passport ranking, compare Mobility Scores or measure visa reciprocity. [Passport Reports](https://www.passportreports.com/) publishes CSV and Parquet editions of the same four research tables. The tools check both formats locally.
+Check passport rankings, bilateral visa requirements and visa reciprocity for 199 ordinary passports. These Python tools recalculate each Mobility Score from 39,402 international routes and compare CSV and Parquet files locally.
 
-[Dataset index](datasets.json) · [Research and AI guide](RESEARCH.md) · [Field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json) · [Citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json) · [MCP tools](https://mcp.passportreports.com/docs)
+[2026 dataset index](datasets.json) · [Research and citation guide](RESEARCH.md) · [Field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json) · [Dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json) · [MCP tools](https://mcp.passportreports.com/docs)
 
-## Passport ranking and visa requirements data
+## Which data should I use?
 
-The 2026 year-end passport index covers 199 ordinary passports and 39,402 international routes. The [validation and comparison guide](docs/check-passport-data.md) shows how to check all four tables and compare passport rank with Mobility Score over time.
+| Research question | Source |
+| --- | --- |
+| What are the current visa requirements or passport rankings? | Check [Passport Reports](https://www.passportreports.com/) or use the [read-only MCP tools](https://mcp.passportreports.com/docs). Record the date of the lookup. |
+| How has a passport changed since year-end 2026? | [Check a 2027 snapshot](docs/check-passport-data.md#check-a-2027-snapshot). Use the same edition of D1–D3 and the archived D4 series. |
+| How do I reproduce a published 2026 result? | Use the [2026 data index](datasets.json) for file names, sources and checksums. |
+
+The software supports 2027 snapshots. The downloads below cover the **2026 year-end edition** and **2020–2026 annual history**. When citing a 2027 ranking, include the snapshot date and version. The annual series ends in 2026.
+
+## Archived passport rankings and visa requirements
 
 - Bilateral Visa Requirements, 2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026) · [Parquet](https://huggingface.co/datasets/passportreports/visa-requirements-2026)
 - Global Passport and Visitor Rankings, 2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026) · [Parquet](https://huggingface.co/datasets/passportreports/passport-rankings-2026)
@@ -21,10 +29,10 @@ In the global ranking, identical access profiles share a rank. Alphabetical orde
 
 This repository accompanies the **Passport Reports Research Methodology (Version 1.0)** and enables independent researchers, data journalists, and reviewers to verify:
 
-1. **Mobility Score computation** (`Mobility Score = Visa-Free + eTA + Visa on Arrival`), confirming that `e-Visa`, `Visa Required`, `Entry Not Permitted`, and `Conditional Access` are excluded from the score.
+1. **Mobility Score** = visa-free destinations + electronic travel authorizations (eTA) + visas on arrival. An eVisa alone earns zero points. A conditional exemption does not by itself qualify a route for a point.
 2. **Ordering in the synthetic examples** (`Mobility Score` → `Visa-Free` → `eTA` → `Visa on Arrival` → alphabetical country name).
 3. **Narrow vs. Broad Reciprocity** and one-way visa policy asymmetry across directed origin–destination matrices.
-4. **Snapshot version diffing**, separating substantive policy transitions (`Last Updated`) from unchanged verification checks (`Last Checked`).
+4. **Changes between snapshots**, including rank shifts when a passport’s own score stays the same.
 
 > **Data Scope Notice:** No live production visa records or full 199 × 199 country matrices are stored in this repository. All files in `data/` are synthetic test fixtures (`SYN_A`–`SYN_H`) used strictly for automated verification. For the published tables, follow the Kaggle and Hugging Face links above. See [data terms](DATA_LICENSE.md) for reuse and attribution.
 
@@ -112,6 +120,6 @@ Matrix comparisons report changes in normalized categories, review status, `last
 
 Cite the data behind a finding using the [dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json). The software has a separate citation.
 
-Use GitHub's **Cite this repository** button (`CITATION.cff`) or cite as:
+Use GitHub’s **Cite this repository** button or the following software citation.
 
-> Passport Reports, & Kalaycı, M. (2026). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.1.0) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools
+> Passport Reports, & Kalaycı, M. (2027). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.2.0) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools/tree/v1.2.0

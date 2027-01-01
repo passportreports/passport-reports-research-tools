@@ -17,6 +17,12 @@ def check(condition, label):
 def main():
     catalog = json.loads((ROOT / "datasets.json").read_text(encoding="utf-8"))
     docs = (ROOT / "README.md").read_text(encoding="utf-8")
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    check(catalog["status"] == "archived" and catalog["edition"] == "2026 year-end", "Archive edition")
+    check(catalog["current_lookups"] in docs, "Current source")
+    check("  - type: dataset" not in citation, "Use the CFF reference type data")
+    version = re.search(r'^version: "([^"]+)"$', citation, re.MULTILINE)
+    check(version and f"Version {version[1]}" in docs and f"/tree/v{version[1]}" in docs, "Software citation")
     entries = catalog["datasets"]
     check([item["id"] for item in entries] == list(HEADERS), "Expected D1 through D4 in order")
     with TemporaryDirectory() as temporary:
@@ -24,6 +30,9 @@ def main():
         for item, expected in zip(entries, [199 * 198, 2620, 199 * 198 // 2, 199 * 7]):
             key = item["id"]
             fields = HEADERS[key].split()
+            period = "2020/2026" if key == "D4" else "2026"
+            check(item["coverage"] == catalog["temporal_coverage"][key] == period, key + " coverage")
+            check(item["title"] in citation and item["csv"]["landing_page"] in citation, key + " citation")
             check(item["rows"] == expected and item["fields"] == fields, key + " dimensions")
             check(item["version"] == "1.0" and set(item["primary_key"]) <= set(fields), key + " version or key")
             for fmt in ("csv", "parquet"):
@@ -39,7 +48,7 @@ def main():
         for key, rows in read_tables(base).items():
             codes = [v for col, v in rows[0].items() if "code" in col]
             check(codes and all(code == "NA" for code in codes), key + " country code")
-    print("D1–D4 metadata, source links and literal NA codes passed.")
+    print("Software citation, 2026 archive metadata, source links and literal NA codes passed.")
 
 
 if __name__ == "__main__":

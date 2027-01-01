@@ -2,6 +2,8 @@
 from __future__ import annotations
 import argparse
 import csv
+import hashlib
+import io
 import itertools
 import json
 import re
@@ -9,6 +11,9 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
+ANNUAL_YEARS = range(2020, 2027)
+LAST_ANNUAL = ANNUAL_YEARS[-1]
+SNAPSHOT_YEARS = (2026, 2027)
 CATEGORIES = ("visa_free", "eta", "visa_on_arrival", "visa_required")
 HEADERS = {
     "D1": "year passport_code passport destination_code destination score_group source_label mobility_point",
@@ -69,6 +74,7 @@ def read_tables(base: Path, parquet: Path | None = None):
 def _read_tables(base, parquet):
     if parquet is not None:
         try:
+            import pyarrow as pa
             import pyarrow.parquet as pq
         except ImportError as exc:
             raise ValueError("Install PyArrow to compare Parquet files") from exc
@@ -76,7 +82,7 @@ def _read_tables(base, parquet):
     for dataset, header in HEADERS.items():
         file = one_file(base / dataset, "csv")
         with file.open("r", encoding="utf-8-sig", newline="") as stream:
-            reader = csv.DictReader(stream)
+            reader = csv.DictReader(stream, strict=True)
             require(reader.fieldnames == header.split(), f"{dataset} columns or column order")
             entries = []
             for row in reader:
@@ -92,6 +98,10 @@ def _read_tables(base, parquet):
             with counterpart.open("rb") as source:
                 tab = pq.read_table(source)
             require(tab.column_names == header.split(), dataset + " Parquet schema mismatch")
+            for field in tab.schema:
+                valid = (pa.types.is_integer(field.type) if field.name in NUMBERS
+                         else pa.types.is_string(field.type) or pa.types.is_large_string(field.type))
+                require(valid, f"{dataset} Parquet type mismatch in {field.name}")
             require(tab.to_pylist() == entries, dataset + " CSV and Parquet differ")
     return tables
 
@@ -115,7 +125,38 @@ def profile(counts):
     return (f + e + a, f, e, a)
 
 
-def routes_check(entries):
+def route_year(entries):
+    years = {row["year"] for row in entries}
+    require(len(years) == 1, "D1 expected a single snapshot year")
+    year = years.pop()
+    require(year in SNAPSHOT_YEARS, f"D1 unsupported snapshot year {year}")
+    return year
+
+
+def snapshot_year(tables, expected=None):
+    """Require one year across D1–D3. The files do not encode the quarter."""
+    year = route_year(tables["D1"])
+    require(expected is None or year == expected, f"D1 expected {expected}, found {year}")
+    for key in ("D2", "D3"):
+        require({row["year"] for row in tables[key]} == {year}, f"{key} expected only {year} rows")
+    return year
+
+
+def check_archive(rows):
+    """Compare D4 with the published CSV after normalizing order and line endings."""
+    catalog = json.loads((Path(__file__).resolve().parents[1] / "datasets.json").read_text(encoding="utf-8"))
+    archive = next(item for item in catalog["datasets"] if item["id"] == "D4")
+    stream = io.StringIO()
+    writer = csv.DictWriter(stream, fieldnames=HEADERS["D4"].split(), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(sorted(rows, key=lambda row: (row["year"], row["code"])))
+    digest = hashlib.sha256(stream.getvalue().encode("utf-8")).hexdigest()
+    require(digest == archive["csv"]["sha256"], "D4 differs from the 2020–2026 archive")
+
+
+def routes_check(entries, year=None):
+    if year is None:
+        year = route_year(entries)
     labels, routes = {}, {}
     outbound, inbound = defaultdict(Counter), defaultdict(Counter)
     for row in entries:
@@ -125,7 +166,7 @@ def routes_check(entries):
         for code, name in [(a, row["passport"]), (b, row["destination"])]:
             require(re.fullmatch("[A-Z]{2}", code) and labels.setdefault(code, name) == name, f"D1 code or name {code}")
         cat = row["score_group"]
-        require(row["year"] == 2026 and cat in CATEGORIES, f"D1 year or group {key}")
+        require(row["year"] == year and cat in CATEGORIES, f"D1 year or group {key}")
         require(row["source_label"] in LABELS[cat] | {"No additional label"}, f"D1 label {key}")
         require(row["mobility_point"] == int(cat != "visa_required"), f"D1 point {key}")
         routes[key] = cat
@@ -164,8 +205,9 @@ def yearly_changes(history, earlier, later):
     return changes
 
 
-def verify(tables):
-    labels, routes, outbound, inbound = routes_check(tables["D1"])
+def verify(tables, expected_year=None):
+    year = snapshot_year(tables, expected_year)
+    labels, routes, outbound, inbound = routes_check(tables["D1"], year)
     require(len(labels) == 199, "D1 expected 199 passports")
     passports = {c:profile(outbound[c]) for c in labels}
     visitors = {c:profile(inbound[c]) for c in labels}
@@ -176,7 +218,7 @@ def verify(tables):
         c, key = row["code"], row["list_id"]
         tag = row["scope"], row["list_name"]
         pos = row["list_rank"]
-        require(row["year"] == 2026 and labels.get(c) == row["country"], f"D2 identity {key} {c}")
+        require(labels.get(c) == row["country"], f"D2 identity {key} {c}")
         require(info.setdefault(key,tag) == tag and c not in lists[key], f"D2 list or duplicate {key} {c}")
         lists[key][c] = pos
         incoming = key in ("welcoming","restrictive")
@@ -200,7 +242,7 @@ def verify(tables):
     require(len(tables["D2"]) == 2620 and Counter(x[0] for x in info.values()) == SCOPES, "D2 coverage")
     pairs = reciprocity_check(tables["D3"], routes)
     for row in tables["D3"]:
-        require(row["year"] == 2026 and all(labels[row["code_"+k]] == row["country_"+k] for k in "ab"), "D3 identity")
+        require(all(labels[row["code_"+k]] == row["country_"+k] for k in "ab"), "D3 identity")
     history = {}
     for row in tables["D4"]:
         y,c = row["year"],row["code"]
@@ -208,31 +250,39 @@ def verify(tables):
         require((y,c) not in history and labels.get(c) == row["country"], f"D4 identity {y} {c}")
         require(1 <= rank <= len(labels) and 0 <= score < len(labels), f"D4 value {y} {c}")
         history[y,c] = rank,score
-        if y == 2026:
+        if y == year == LAST_ANNUAL:
             require((rank,score) == (global_rank[c],passports[c][0]), f"D4 current rank or score {c}")
-    require(set(history) == set(itertools.product(range(2020,2027),labels)), "D4 incomplete panel")
-    for y in range(2020,2027):
+    require(set(history) == set(itertools.product(ANNUAL_YEARS, labels)), "D4 expected the complete 2020–2026 panel")
+    for y in ANNUAL_YEARS:
         rankscore = {}
         for c in labels:
             rank,score = history[y,c]
             require(rankscore.setdefault(rank,score) == score, f"D4 shared score mismatch in {y}")
         require(sorted(rankscore) == list(range(1,len(rankscore)+1)), f"D4 gap in ranks {y}")
         require([rankscore[k] for k in sorted(rankscore)] == sorted(rankscore.values(), reverse=True), f"D4 rank order {y}")
-    change = yearly_changes(history,2025,2026)
-    return {"observations":{k:len(v) for k,v in tables.items()}, "lists":len(lists),
+    check_archive(tables["D4"])
+    if year > LAST_ANNUAL:
+        # Compare the snapshot with the last annual observation without extending D4.
+        history.update({(year, c): (global_rank[c], passports[c][0]) for c in labels})
+    change = yearly_changes(history, year - 1, year)
+    result = {"observations":{k:len(v) for k,v in tables.items()}, "lists":len(lists),
             "outbound_routes":dict(Counter(routes.values())), "reciprocity":pairs,
             "rank_changes":dict(Counter("up" if x>0 else "down" if x<0 else "same" for x,_ in change.values())),
             "lower_scores":sum(y<0 for _,y in change.values())}
+    if year > LAST_ANNUAL:
+        result.update(snapshot_year=year, baseline_year=LAST_ANNUAL)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv_root", type=Path, help="Public ZIP, extracted release, or D1–D4 CSV folder")
     parser.add_argument("--parquet-root", type=Path, help="D1–D4 Parquet folder for separate downloads")
+    parser.add_argument("--snapshot-year", type=int, choices=SNAPSHOT_YEARS, help="Require this year in D1–D3")
     args = parser.parse_args()
     try:
-        result = verify(read_tables(args.csv_root, args.parquet_root))
-    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        result = verify(read_tables(args.csv_root, args.parquet_root), args.snapshot_year)
+    except (ValueError, OSError, csv.Error, zipfile.BadZipFile) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, sort_keys=True))
 

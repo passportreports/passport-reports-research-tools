@@ -1,8 +1,14 @@
-# Passport Reports · A field guide for research assistants
+# How to cite passport rankings and visa requirements
 
 ## Pick the source that matches the question
 
-The 2026 year-end edition covers 199 ordinary passports and short tourist visits. It includes scheduled year-end changes. State the edition when quoting a result. Use the [data index](datasets.json) to locate each CSV and Parquet file, then consult the [field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json) for data types and keys.
+For a current visa requirement or passport ranking, use [Passport Reports](https://www.passportreports.com/) or the [MCP tools](#current-lookups-with-mcp). State when you checked and include the effective date if the source gives one. For a policy announced in advance, distinguish the announcement from the date the rule takes effect.
+
+For a **2027 snapshot**, give the reference date and dataset version from its release notes. The `year` column alone cannot identify a day or quarter. Compare the global ranking in D2 with the 2026 observation in D4. A passport can move up or down because other passports changed, even if its own Mobility Score stayed the same.
+
+## Reproducing the 2026 year-end edition
+
+The following sources cover short tourist visits by holders of 199 ordinary passports. Use the [2026 data index](datasets.json) for checksums and the [field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json) for data types and keys.
 
 | Question | Source | How to read it |
 | --- | --- | --- |
@@ -15,11 +21,11 @@ A Mobility Score point covers visa-free entry, electronic travel authorization (
 
 ## Keep country codes intact
 
-When reading the CSV files with pandas, use `keep_default_na=False`. With default missing-value parsing, Namibia’s code `NA` disappears from 613 cells across the four tables. Keep `XK` for Kosovo as text as well. The [validation guide](docs/check-passport-data.md) explains how to run checks without redistributing data.
+When reading the CSV files with pandas, use `keep_default_na=False`. With default missing-value parsing, Namibia’s code `NA` disappears from 613 cells across the four archived tables. Keep `XK` for Kosovo as text as well. The [validation guide](docs/check-passport-data.md) explains how to run checks without redistributing data.
 
-## Check an answer
+## How many pairs allowed visa-free travel both ways in 2026?
 
-How many pairs allowed visa-free travel in both directions in 2026? Count 3,981 of 19,701 pairs in D3. If the question includes eTAs and visas on arrival, use `mobility_direction=both` and report 5,761 pairs. Neither figure establishes the existence of a treaty.
+In the 2026 year-end edition, 3,981 of 19,701 pairs allowed visa-free travel in both directions (`visa_free_direction=both` in D3). Including eTAs and visas on arrival raises the count to 5,761 pairs (`mobility_direction=both`). Neither figure establishes the existence of a treaty.
 
 See the [five worked questions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/examples.json) for filters, expected results and limits. For a derived figure, report the filter and denominator. Cite the dataset that supplied the observation. Use the software citation for the verification tools. The [four citation records](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json) identify the datasets separately.
 

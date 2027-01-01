@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "Cite this software when using the verification tools. Cite the relevant dataset separately for findings."
 type: software
 title: "Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities"
-abstract: "Python tools to validate passport rankings and bilateral visa requirements, compare country pairs and reproduce Mobility Scores. The software checks the 2026 CSV and Parquet tables and includes synthetic tests for ties, reciprocity and changes between editions."
-version: "1.1.0"
-date-released: "2026-12-29"
+abstract: "Python tools for checking passport rankings, bilateral visa requirements and visa reciprocity in CSV and Parquet. The software recalculates Mobility Scores for 199 ordinary passports and compares 2027 snapshots with the archived 2020–2026 annual series."
+version: "1.2.0"
+date-released: "2027-01-01"
 license: MIT
 url: "https://www.passportreports.com/passport-reports-methodology/"
 repository-code: "https://github.com/passportreports/passport-reports-research-tools"
@@ -18,6 +18,7 @@ authors:
     orcid: "https://orcid.org/0009-0000-3961-9159"
 keywords:
   - passport rankings
+  - Mobility Score
   - passport mobility
   - visa requirements
   - electronic travel authorization
@@ -37,7 +38,7 @@ references:
     year: 2026
     doi: "10.5281/zenodo.25716730"
     url: "https://zenodo.org/records/25716730"
-  - type: dataset
+  - type: data
     title: "Passport Ranking and Visa Requirements, 2026. Research Supplements"
     authors:
       - name: "Passport Reports"
@@ -72,28 +73,28 @@ references:
     version: "1"
     doi: "10.17504/protocols.io.61ge6pymol47/v1"
     url: "https://doi.org/10.17504/protocols.io.61ge6pymol47/v1"
-  - type: dataset
+  - type: data
     title: "Bilateral Visa Requirements, 2026"
     authors:
       - name: "Passport Reports"
     year: 2026
     version: "1.0"
     url: "https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026"
-  - type: dataset
+  - type: data
     title: "Global Passport and Visitor Rankings, 2026"
     authors:
       - name: "Passport Reports"
     year: 2026
     version: "1.0"
     url: "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026"
-  - type: dataset
+  - type: data
     title: "Visa Reciprocity and One-Way Access, 2026"
     authors:
       - name: "Passport Reports"
     year: 2026
     version: "1.0"
     url: "https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026"
-  - type: dataset
+  - type: data
     title: "Passport Rankings and Mobility Scores, 2020–2026"
     authors:
       - name: "Passport Reports"

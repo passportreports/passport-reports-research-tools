@@ -1,6 +1,9 @@
 {
   "publisher": "Passport Reports",
   "edition": "2026 year-end",
+  "status": "archived",
+  "temporal_coverage": {"D1": "2026", "D2": "2026", "D3": "2026", "D4": "2020/2026"},
+  "current_lookups": "https://www.passportreports.com/",
   "scope": "Ordinary passports for short tourist visits. Includes scheduled year-end changes.",
   "schema": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json",
   "citations": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json",
