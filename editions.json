@@ -7,7 +7,7 @@
     "methodology": "https://www.passportreports.com/passport-reports-methodology/",
     "mcp": "https://mcp.passportreports.com/docs"
   },
-  "review_schedule": "First day of each calendar month. Publish a new download only after verification and only if the data changed.",
+  "review_schedule": "Review the passport and visitor rankings on the first day of each month. Publish a new D2 download only after verifying a change.",
   "source_checks": [
     {
       "checked_on": "2027-01-01",
@@ -17,12 +17,31 @@
   ],
   "monthly": {
     "datasets": [
-      "D1",
-      "D2",
-      "D3"
+      "D2"
     ],
-    "description": "Verified downloads in order of reference date. An empty list means no monthly files have been released here. A live source check is not a download.",
-    "releases": []
+    "title": "Global Passport and Visitor Rankings",
+    "description": "Verified D2 downloads by reference date. Each file has its own publication date, permanent link and SHA-256 checksum.",
+    "releases": [
+      {
+        "snapshot_date": "2027-01-01",
+        "source_version": "2027.01.01.163810",
+        "version": "1.0",
+        "files": {
+          "csv": {
+            "filename": "passport-rankings-2027-01.csv",
+            "published_on": "2027-01-01",
+            "url": "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings/versions/1",
+            "sha256": "af409c760195deee3711fbfa3f494f14d4210087196679c7a9bff1ba25cd3b99"
+          },
+          "parquet": {
+            "filename": "passport-rankings-2027-01.parquet",
+            "published_on": "2027-01-01",
+            "url": "https://huggingface.co/datasets/passportreports/passport-rankings/resolve/bd103aaeec20ec396d5c820ffad8bb45c89298e4/passport-rankings-2027-01.parquet",
+            "sha256": "23432c43d72bd5cbd88cdc7445fad2567f58fc9ecd07ffc03183e3c432ec9554"
+          }
+        }
+      }
+    ]
   },
   "year_end": [
     {

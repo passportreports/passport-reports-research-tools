@@ -4,7 +4,11 @@
 
 For current information, check [visa requirements](https://www.passportreports.com/visa-requirements/) or [passport rankings](https://www.passportreports.com/passport-ranking/) on Passport Reports. You can also use the [MCP tools](#current-lookups-with-mcp). State when you checked and include the effective date if the source gives one. For a policy announced in advance, distinguish the announcement from the date the rule takes effect.
 
-For a **monthly release**, choose a record from the [edition index](editions.json). Cite Passport Reports, the dataset title, reference date, version and a link to that exact release. Use the same reference date for D1, D2 and D3. The source check date and the publication date may differ from the date the data describes. An empty `monthly.releases` list means no monthly download has been published here.
+For **monthly passport and visitor rankings**, use Global Passport and Visitor Rankings (D2). It is the only monthly download. Choose a reference date from `monthly.releases` in the [edition index](editions.json).
+
+Cite Passport Reports, the D2 title, reference date, version and the exact URL for the format you used. The publication date can differ from the reference date. Filter to `list_id=global` for one row per passport. For inbound visitor access, use `access_count` on the `welcoming` or `restrictive` list.
+
+For example, cite the January 1, 2027 edition as Passport Reports (2027). *Global Passport and Visitor Rankings*. January 1, 2027 snapshot, version 1.0 [Data set]. [Kaggle, version 1](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings/versions/1) or [Hugging Face, pinned revision](https://huggingface.co/datasets/passportreports/passport-rankings/tree/bd103aaeec20ec396d5c820ffad8bb45c89298e4).
 
 For an annual comparison, use D4 for completed years. To compare a **2027 snapshot** with year-end 2026, use a dated download. The `year` column alone cannot identify a month or day. Compare the global ranking in D2 with the 2026 observation in D4. A passport can move up or down because other passports changed, even if its own Mobility Score stayed the same.
 

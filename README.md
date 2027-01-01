@@ -10,9 +10,11 @@ Check passport rankings, bilateral visa requirements and visa reciprocity for 19
 
 Use [Passport Reports](https://www.passportreports.com/) for a current lookup or query the [read-only MCP tools](https://mcp.passportreports.com/docs). Record the date you checked and the version the source reports.
 
-We review bilateral visa requirements (D1), passport and visitor rankings (D2) and visa reciprocity (D3) on the first day of each month. The [edition index](editions.json) lists source checks separately from downloadable releases. Each new release uses the same reference date for all three tables.
+We review **Global Passport and Visitor Rankings (D2)** on the first day of each month. Monthly downloads cover D2 only. We publish a new file after verifying a change. The [edition index](editions.json) lists each available format with its publication date, versioned link and SHA-256 checksum.
 
-**January 1, 2027.** The rankings and visa pages both reported version `2027.01.01.163810`. No monthly files have been released yet. The [validation guide](docs/check-passport-data.md) explains how to check a monthly download.
+**January 1, 2027** · [Kaggle CSV, version 1](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings/versions/1) · [Hugging Face Parquet](https://huggingface.co/datasets/passportreports/passport-rankings/resolve/bd103aaeec20ec396d5c820ffad8bb45c89298e4/passport-rankings-2027-01.parquet) · [Data dictionary](https://huggingface.co/datasets/passportreports/passport-rankings/blob/bd103aaeec20ec396d5c820ffad8bb45c89298e4/README.md)
+
+The 84 lists contain 2,620 rows. Filter to `list_id = global` for all 199 passports and their Mobility Scores. Use `welcoming` or `restrictive` to compare destinations by inbound visitor access. Both files use source version `2027.01.01.163810`. The [validation guide](docs/check-passport-data.md) explains how to check a download.
 
 ## Year-end archive
 
@@ -59,7 +61,8 @@ passport-reports-research-tools/
 │   ├── synthetic_matrix_v1.csv                        # Synthetic directed bilateral matrix (v1)
 │   └── synthetic_matrix_v2.csv                        # Synthetic directed bilateral matrix (v2)
 ├── src/
-│   ├── check_month.py                                 # Match a monthly download to its source manifest
+│   ├── check_rankings.py                              # Check a monthly D2 file against editions.json
+│   ├── check_month.py                                 # Optional offline checks for full research packages
 │   ├── check_passport_data.py                         # Cross-check the four published tables
 │   ├── compare_passports.py                           # Compare passport rank and Mobility Score
 │   ├── scoring.py                                     # Mobility Score & deterministic tie-breaking CLI
@@ -67,7 +70,8 @@ passport-reports-research-tools/
 │   ├── visa_matrix.py                                 # Shared visa category and route validation
 │   └── reciprocity.py                                 # Narrow & broad reciprocity analyzer CLI
 └── tests/
-    ├── test_month.py                                  # Monthly file and date checks
+    ├── test_rankings.py                               # D2 release and file checks
+    ├── test_month.py                                  # Full research package checks
     ├── test_passport_data.py                          # Checks for the published table formats
     └── test_tools.py                                  # Automated verification suite (unittest)
 ```
@@ -125,6 +129,6 @@ Matrix comparisons report changes in normalized categories, review status, `last
 
 For a monthly observation, cite the dataset, reference date, version and a link to the exact files. For year-end 2026, use the [dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json). The software has a separate citation.
 
-For the monthly checker on `main`, cite the exact Git commit you used. The following citation and GitHub’s **Cite this repository** button refer to the released tools.
+For the file checkers on `main`, cite the exact Git commit you used. The following citation and GitHub’s **Cite this repository** button refer to the released tools.
 
 > Passport Reports, & Kalaycı, M. (2027). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.2.0) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools/releases/tag/v1.2.0

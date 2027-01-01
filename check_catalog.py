@@ -6,6 +6,7 @@ from datetime import date, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from src.check_passport_data import HEADERS, read_tables
+from src.check_rankings import check_releases
 
 ROOT = Path(__file__).resolve().parent
 REPO = "https://github.com/passportreports/passport-reports-research-tools"
@@ -76,15 +77,7 @@ def check_editions(editions, docs, guide, archive):
     first_index = annual[0]["index"].replace(RAW + "/", REPO + "/blob/")
     check(first_index in docs and first_index in guide, "Original archive citation")
 
-    check(editions["monthly"]["datasets"] == ["D1", "D2", "D3"], "Monthly scope")
-    previous = None
-    for release in editions["monthly"]["releases"]:
-        day = date.fromisoformat(release["snapshot_date"])
-        check(day.day == 1 and day.year - 1 in years and (previous is None or day > previous), "Monthly date")
-        check(date.fromisoformat(release["published_on"]) >= day and release["source_version"].strip(), "Publication")
-        check(re.fullmatch(rf"{re.escape(RAW)}/{REVISION}/monthly/{day:%Y-%m}/release\.json",
-                           release["manifest"]), "Fixed manifest")
-        previous = day
+    check_releases(editions)
 
 
 def main():

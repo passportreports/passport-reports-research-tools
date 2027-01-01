@@ -2,18 +2,31 @@
 
 The command-line tools read files on your computer. They make no network requests and change no data. Keep downloaded data outside the software repository. Existing scoring, reciprocity and version comparison commands continue to use their original inputs.
 
-## Check a monthly release
+## Check a monthly ranking file
 
-Use the [edition index](../editions.json) to distinguish a website update from a published download. A monthly release covers D1, D2 and D3 on the first day of a calendar month. D4 supplies the annual history through the preceding year. A December 1 snapshot cannot establish the year-end figures.
+The monthly series covers **Global Passport and Visitor Rankings (D2)** only. Look up the reference month in `monthly.releases` in the [edition index](../editions.json). Choose one listed format and extract the data file if it came in a ZIP.
+
+Use Python 3.10 or later from the current repository. Replace `FILE` with the path to the CSV or Parquet file and `YYYY-MM` with its reference month.
+
+```sh
+python src/check_rankings.py FILE --month YYYY-MM
+python src/check_rankings.py passport-rankings-2027-01.csv --month 2027-01
+```
+
+The command compares the original file’s SHA-256 checksum with the published entry. It requires only the Python standard library. A match confirms the file’s identity. It does not independently validate entry rules or recalculate scores. See the [citation guide](../RESEARCH.md) for attribution.
+
+## Optional checks for a complete research package
+
+Use this section only if you already have the full research files. These checks require both formats for all four tables. D4 supplies the annual history through the preceding year. A December 1 snapshot cannot establish the year-end figures.
 
 For an edition with a source manifest, use the current repository and Python 3.10 or later. Put `release.json`, `Kaggle/` and `Hugging-Face/` in the same folder. Both data folders must contain D1 through D4, one subfolder per table. Install PyArrow for the format comparison.
 
 ```sh
 python -m pip install pyarrow
-python src/check_month.py ../snapshot --month 2027-01
+python src/check_month.py ../snapshot --month YYYY-MM
 ```
 
-Replace the example month with the release you downloaded. Use a manifest from the publisher. Creating one from the files you want to check cannot establish their origin.
+Replace `YYYY-MM` with the package’s reference month. Use a manifest from the publisher. Creating one from the files you want to check cannot establish their origin.
 
 | Manifest field | Meaning |
 | --- | --- |
@@ -21,17 +34,17 @@ Replace the example month with the release you downloaded. Use a manifest from t
 | `source_version` | Version identifier of the source export |
 | `datasets` | An object with D1, D2 and D3, each with `csv_sha256` and `parquet_sha256` for the exact files |
 
-The monthly check matches all six files to the manifest, compares rows across formats and verifies the annual baseline. A source check alone does not establish that files are available. Use the [citation guide](../RESEARCH.md) for attribution.
+The full-package check matches six files to the manifest, compares rows across formats and verifies the annual baseline.
 
-### How editions are recorded
+## How editions are recorded
 
 The website can change between checks. The `source_checks` list records when the pages were checked, their reported version and their modification time. If the data is unchanged, the existing download remains available.
 
-After verifying both formats, keep the dated manifest at `monthly/YYYY-MM/release.json` with versioned source links. In `monthly.releases`, record `snapshot_date`, `source_version`, `published_on` and the permanent URL of the manifest at that commit. Keep the research files on their data platforms.
+For each published D2 snapshot, record `snapshot_date`, `source_version`, `version` and `files` in one `monthly.releases` entry. The first two fields match a dated source check. Add `csv` or `parquet` to `files` only after verifying the public download. Each format has its own `filename`, `published_on`, versioned `url` and `sha256`. Use a numbered Kaggle version for CSV and a Hugging Face file pinned to the full commit hash for Parquet. Add a second format to the same entry once verified.
 
 When the year closes, verify the final D1–D3 tables and match D2 to the new year in D4. Keep the original `datasets.json` for 2026. For each later year, pin `archive/YYYY/datasets.json` to its commit and append a `year_end` entry with the cumulative D4 checksum. Use the same CSV columns, year and code ordering, UTF-8 encoding and LF line endings as the original. The validator checks every earlier year-end checksum before using the new baseline. For example, January 2028 requires verified annual data through 2027.
 
-## Check a 2027 snapshot
+## Optional four-table comparison for 2027
 
 Use Python 3.10 or later. In a local folder such as `../snapshot/Kaggle`, put one CSV in each of four subfolders.
 
