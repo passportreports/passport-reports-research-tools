@@ -1,4 +1,6 @@
 """Only fictional names and fixtures. Run without any real dataset files."""
+import hashlib
+import json
 import sys
 import unittest
 import zipfile
@@ -32,7 +34,7 @@ class SnapshotTests(unittest.TestCase):
                      global_rank=2-score, mobility_score=score),
                 dict(year=2027, list_id="welcoming", code=code, access_count=1-score),
             ])
-            for year in pr.ANNUAL_YEARS:
+            for year in range(2020, 2027):
                 self.data["D4"].append(dict(year=year, code=code, country=row["passport"],
                                             global_rank=1+score, mobility_score=1-score))
         self.data["D3"].append(dict(year=2027, code_a="XA", code_b="XB",
@@ -78,8 +80,43 @@ class SnapshotTests(unittest.TestCase):
             pr.verify(self.data, 2026)
         for row in self.data["D1"]:
             row["year"] = 2028
-        with self.assertRaisesRegex(ValueError, "unsupported"):
+        with patch.object(pr, "SNAPSHOT_YEARS", (2026, 2027)), self.assertRaisesRegex(ValueError, "unsupported"):
             pr.verify(self.data)
+
+    def test_rollover_keeps_earlier_editions_and_checks_each_archive(self):
+        rows = self.data["D4"]
+
+        def digest():
+            text = "year,code,country,global_rank,mobility_score\n"
+            for row in sorted(rows, key=lambda r: (r["year"], r["code"])):
+                text += "{year},{code},{country},{global_rank},{mobility_score}\n".format(**row)
+            return hashlib.sha256(text.encode()).hexdigest()
+
+        with patch.dict(pr.YEAR_END, {2026: digest()}, clear=True), \
+             patch.object(pr, "SNAPSHOT_YEARS", (2026, 2027, 2028)):
+            extra = [dict(row, year=2027) for row in rows if row["year"] == 2026]
+            rows.extend(extra)
+            pr.YEAR_END[2027] = digest()
+            pr.check_archive(rows)
+            self.assertNotIn("snapshot_year", compare(self.data, "XA", "XB"))
+            del rows[-2:]
+            pr.check_archive(rows)
+            self.assertEqual(compare(self.data, "XA", "XB")["end_source"], "D2")
+            for key in ("D1", "D2", "D3"):
+                for row in self.data[key]:
+                    row["year"] = 2028
+            with self.assertRaisesRegex(ValueError, "D4"):
+                compare(self.data, "XA", "XB")
+            rows.extend(extra)
+            result = compare(self.data, "XA", "XB")
+            self.assertEqual((result["start_year"], result["end_year"]), (2027, 2028))
+            rows[-1]["mobility_score"] += 1
+            with self.assertRaisesRegex(ValueError, "2020–2027"):
+                pr.check_archive(rows)
+            rows[0]["mobility_score"] += 1
+            pr.YEAR_END[2027] = digest()
+            with self.assertRaisesRegex(ValueError, "2020–2026"):
+                pr.check_archive(rows)
 
     def test_invalid_comparison(self):
         for args in [("XA", "XA", 2026, 2027), ("XA", "XZ", 2026, 2027),
@@ -99,6 +136,24 @@ class LayoutTests(unittest.TestCase):
         self.base = Path(temp.name)
         self.direct = self.base / "example.parquet"
         self.nested = self.base / "data" / "example.parquet"
+
+    def test_year_end_registry_keeps_original_and_disallows_gaps(self):
+        catalog = {"datasets": [{"id": "D4", "csv": {"sha256": "a" * 64}}]}
+        (self.base / "datasets.json").write_text(json.dumps(catalog), encoding="utf-8")
+        entries = [{"year": 2026, "d4_csv_sha256": "a" * 64},
+                   {"year": 2027, "d4_csv_sha256": "b" * 64}]
+
+        def read():
+            path = self.base / "editions.json"
+            path.write_text(json.dumps({"year_end": entries}), encoding="utf-8")
+            return pr.year_end_hashes(self.base)
+
+        self.assertEqual(read(), {2026: "a" * 64, 2027: "b" * 64})
+        with patch.dict(entries[0], d4_csv_sha256="c" * 64), self.assertRaisesRegex(ValueError, "datasets.json"):
+            read()
+        for change in ({"year": 2026}, {"year": 2028}, {"d4_csv_sha256": "bad"}):
+            with patch.dict(entries[1], change), self.assertRaises(ValueError):
+                read()
 
     def test_published_layout(self):
         self.direct.touch()

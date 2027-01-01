@@ -4,12 +4,13 @@ import csv
 import json
 import zipfile
 from pathlib import Path
-from check_passport_data import (ANNUAL_YEARS, LAST_ANNUAL, SNAPSHOT_YEARS,
+from check_passport_data import (ANNUAL_YEARS, SNAPSHOT_YEARS, archive_end,
                                  read_tables, snapshot_year, verify, yearly_changes)
 
 
 def compare(tables, a, b, start=None, end=None):
     year = snapshot_year(tables)
+    last = archive_end(tables["D4"], year)
     end = year if end is None else end
     start = end - 1 if start is None else start
     if a == b or not ANNUAL_YEARS[0] <= start < end <= year:
@@ -18,12 +19,12 @@ def compare(tables, a, b, start=None, end=None):
     if {a,b} - world.keys():
         raise ValueError("Unknown passport code")
     history = {(r["year"],r["code"]):(r["global_rank"],r["mobility_score"]) for r in tables["D4"]}
-    if year > LAST_ANNUAL:
+    if year > last:
         history.update({(year, c): (row["global_rank"], row["mobility_score"]) for c, row in world.items()})
     changes = yearly_changes(history,start,end)
     welcome = {r["code"]: r for r in tables["D2"] if r["list_id"] == "welcoming"}
     result = {"start_year":start, "end_year":end, "passports":{}, f"routes_{year}":{}}
-    if year > LAST_ANNUAL:
+    if year > last:
         result.update(snapshot_year=year, end_source="D2" if end == year else "D4")
     for code in (a,b):
         result["passports"][code] = {

@@ -2,13 +2,15 @@
 
 ## Pick the source that matches the question
 
-For a current visa requirement or passport ranking, use [Passport Reports](https://www.passportreports.com/) or the [MCP tools](#current-lookups-with-mcp). State when you checked and include the effective date if the source gives one. For a policy announced in advance, distinguish the announcement from the date the rule takes effect.
+For current information, check [visa requirements](https://www.passportreports.com/visa-requirements/) or [passport rankings](https://www.passportreports.com/passport-ranking/) on Passport Reports. You can also use the [MCP tools](#current-lookups-with-mcp). State when you checked and include the effective date if the source gives one. For a policy announced in advance, distinguish the announcement from the date the rule takes effect.
 
-For a **2027 snapshot**, give the reference date and dataset version from its release notes. The `year` column alone cannot identify a month or day. Compare the global ranking in D2 with the 2026 observation in D4. A passport can move up or down because other passports changed, even if its own Mobility Score stayed the same.
+For a **monthly release**, choose a record from the [edition index](editions.json). Cite Passport Reports, the dataset title, reference date, version and a link to that exact release. Use the same reference date for D1, D2 and D3. The source check date and the publication date may differ from the date the data describes. An empty `monthly.releases` list means no monthly download has been published here.
+
+For an annual comparison, use D4 for completed years. To compare a **2027 snapshot** with year-end 2026, use a dated download. The `year` column alone cannot identify a month or day. Compare the global ranking in D2 with the 2026 observation in D4. A passport can move up or down because other passports changed, even if its own Mobility Score stayed the same.
 
 ## Reproducing the 2026 year-end edition
 
-The following sources cover short tourist visits by holders of 199 ordinary passports. Use the [2026 data index](datasets.json) for checksums and the [field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/catalog.json) for data types and keys.
+The following sources cover short tourist visits by holders of 199 ordinary passports. Use the [fixed 2026 data index](https://github.com/passportreports/passport-reports-research-tools/blob/627c3e2939a77f0cdd2da8bb58904f5ae759ebc8/datasets.json) for checksums and the [field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/catalog.json) for data types and keys.
 
 | Question | Source | How to read it |
 | --- | --- | --- |
@@ -29,7 +31,7 @@ In the 2026 year-end edition, 3,981 of 19,701 pairs allowed visa-free travel in 
 
 See the [five worked questions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/examples.json) for filters, expected results and limits. For a derived figure, report the filter and denominator. Cite the dataset that supplied the observation. Use the software citation for the verification tools. The [four citation records](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json) identify the datasets separately.
 
-Example citation — Passport Reports (2026). [Visa Reciprocity and One-Way Access, 2026](https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026/versions/1). Version 1.0 [Data set].
+Passport Reports (2026). [Visa Reciprocity and One-Way Access, 2026](https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026/versions/1). Version 1.0 [Data set].
 
 ## Current lookups with MCP
 

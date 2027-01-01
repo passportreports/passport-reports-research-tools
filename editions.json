@@ -1,0 +1,44 @@
+{
+  "publisher": "Passport Reports",
+  "scope": "Visa requirements, passport rankings and visa reciprocity for ordinary passports on short tourist visits.",
+  "live": {
+    "rankings": "https://www.passportreports.com/passport-ranking/",
+    "visa_requirements": "https://www.passportreports.com/visa-requirements/",
+    "methodology": "https://www.passportreports.com/passport-reports-methodology/",
+    "mcp": "https://mcp.passportreports.com/docs"
+  },
+  "review_schedule": "First day of each calendar month. Publish a new download only after verification and only if the data changed.",
+  "source_checks": [
+    {
+      "checked_on": "2027-01-01",
+      "source_version": "2027.01.01.163810",
+      "source_modified_at": "2027-01-01T16:38:10Z"
+    }
+  ],
+  "monthly": {
+    "datasets": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "description": "Verified downloads in order of reference date. An empty list means no monthly files have been released here. A live source check is not a download.",
+    "releases": []
+  },
+  "year_end": [
+    {
+      "year": 2026,
+      "datasets": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "annual_rankings": "2020/2026",
+      "version": "1.0",
+      "index": "https://raw.githubusercontent.com/passportreports/passport-reports-research-tools/627c3e2939a77f0cdd2da8bb58904f5ae759ebc8/datasets.json",
+      "d4_csv_sha256": "ac24447e41682f613b3f39eaa5dbd0ef3ebe76506598307a517be3edca4aa552"
+    }
+  ],
+  "citation_guide": "https://github.com/passportreports/passport-reports-research-tools/blob/main/RESEARCH.md",
+  "data_terms": "https://www.passportreports.com/passport-reports-data-license/"
+}

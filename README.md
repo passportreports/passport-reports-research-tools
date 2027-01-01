@@ -4,19 +4,21 @@
 
 Check passport rankings, bilateral visa requirements and visa reciprocity for 199 ordinary passports. The Python tools check 39,402 directed routes, recalculate each passport’s Mobility Score across 198 destinations and compare CSV and Parquet files locally.
 
-[2026 dataset index](datasets.json) · [Research and citation guide](RESEARCH.md) · [Field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/catalog.json) · [Dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json) · [Worked examples](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/examples.json) · [MCP tools](https://mcp.passportreports.com/docs)
+[Current passport rankings](https://www.passportreports.com/passport-ranking/) · [Visa requirements](https://www.passportreports.com/visa-requirements/) · [Data editions](https://raw.githubusercontent.com/passportreports/passport-reports-research-tools/main/editions.json) · [How to cite the data](RESEARCH.md)
 
-## Which data should I use?
+## Current data and monthly updates
 
-| Research question | Source |
-| --- | --- |
-| What are the current visa requirements or passport rankings? | Check [Passport Reports](https://www.passportreports.com/) or use the [read-only MCP tools](https://mcp.passportreports.com/docs). Record the date of the lookup. |
-| How has a passport changed since year-end 2026? | [Check a 2027 snapshot](docs/check-passport-data.md#check-a-2027-snapshot). Use the same edition of D1–D3 and the archived D4 series. |
-| How do I reproduce a published 2026 result? | Use the [2026 data index](datasets.json) for file names, sources and checksums. |
+Use [Passport Reports](https://www.passportreports.com/) for a current lookup or query the [read-only MCP tools](https://mcp.passportreports.com/docs). Record the date you checked and the version the source reports.
 
-The software supports 2027 snapshots. The downloads below cover the **2026 year-end edition** and **2020–2026 annual history**. When citing a 2027 ranking, include the snapshot date and version. The annual series ends in 2026.
+We review bilateral visa requirements (D1), passport and visitor rankings (D2) and visa reciprocity (D3) on the first day of each month. The [edition index](editions.json) lists source checks separately from downloadable releases. Each new release uses the same reference date for all three tables.
 
-## Archived passport rankings and visa requirements
+**January 1, 2027.** The rankings and visa pages both reported version `2027.01.01.163810`. No monthly files have been released yet. The [validation guide](docs/check-passport-data.md) explains how to check a monthly download.
+
+## Year-end archive
+
+The annual series (D4) starts in 2020. It adds one observation per passport after each year closes. An in-year ranking belongs to D2. Use the [fixed 2026 index](https://github.com/passportreports/passport-reports-research-tools/blob/627c3e2939a77f0cdd2da8bb58904f5ae759ebc8/datasets.json) to reproduce the **2026 year-end edition** and **2020–2026 annual history**.
+
+[Field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/catalog.json) · [Dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json) · [Worked examples](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/examples.json)
 
 - Bilateral Visa Requirements, 2026 · [CSV, version 1](https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026/versions/1) · [Parquet data card](https://huggingface.co/datasets/passportreports/visa-requirements-2026/blob/2f9a7110025fc9d4dca21e5c5cfd1b2065d13755/README.md)
 - Global Passport and Visitor Rankings, 2026 · [CSV, version 1](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026/versions/1) · [Parquet data card](https://huggingface.co/datasets/passportreports/passport-rankings-2026/blob/0b22438ca5b84997974cc80ce9745a5770361bb4/README.md)
@@ -40,7 +42,8 @@ This repository accompanies the **Passport Reports Research Methodology (Version
 
 ```text
 passport-reports-research-tools/
-├── datasets.json                                      # Sources and checksums for D1–D4
+├── editions.json                                      # Source checks, monthly releases and year-end archives
+├── datasets.json                                      # Original 2026 sources and checksums for D1–D4
 ├── RESEARCH.md                                        # Source selection, MCP and citation guide
 ├── check_catalog.py                                   # Data index consistency checks
 ├── CITATION.cff                                       # Machine-readable academic citation metadata
@@ -56,6 +59,7 @@ passport-reports-research-tools/
 │   ├── synthetic_matrix_v1.csv                        # Synthetic directed bilateral matrix (v1)
 │   └── synthetic_matrix_v2.csv                        # Synthetic directed bilateral matrix (v2)
 ├── src/
+│   ├── check_month.py                                 # Match a monthly download to its source manifest
 │   ├── check_passport_data.py                         # Cross-check the four published tables
 │   ├── compare_passports.py                           # Compare passport rank and Mobility Score
 │   ├── scoring.py                                     # Mobility Score & deterministic tie-breaking CLI
@@ -63,6 +67,7 @@ passport-reports-research-tools/
 │   ├── visa_matrix.py                                 # Shared visa category and route validation
 │   └── reciprocity.py                                 # Narrow & broad reciprocity analyzer CLI
 └── tests/
+    ├── test_month.py                                  # Monthly file and date checks
     ├── test_passport_data.py                          # Checks for the published table formats
     └── test_tools.py                                  # Automated verification suite (unittest)
 ```
@@ -118,8 +123,8 @@ Matrix comparisons report changes in normalized categories, review status, `last
 
 ## Citation
 
-Cite the data behind a finding using the [dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json). The software has a separate citation.
+For a monthly observation, cite the dataset, reference date, version and a link to the exact files. For year-end 2026, use the [dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json). The software has a separate citation.
 
-Use GitHub’s **Cite this repository** button or the following software citation.
+For the monthly checker on `main`, cite the exact Git commit you used. The following citation and GitHub’s **Cite this repository** button refer to the released tools.
 
 > Passport Reports, & Kalaycı, M. (2027). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.2.0) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools/releases/tag/v1.2.0

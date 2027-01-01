@@ -2,6 +2,7 @@
 import csv
 import json
 import re
+from datetime import date, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from src.check_passport_data import HEADERS, read_tables
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = "https://github.com/passportreports/passport-reports-research-tools"
 SPACE = "https://huggingface.co/spaces/passportreports/passport-reports/resolve"
 REVISION = r"[0-9a-f]{40}"
+RAW = "https://raw.githubusercontent.com/passportreports/passport-reports-research-tools"
 
 
 def check(condition, label):
@@ -48,6 +50,43 @@ def check_links(catalog, docs, guide, citation):
         check(re.fullmatch(pattern, parquet["pinned_url"]), key + " Parquet revision")
 
 
+def check_editions(editions, docs, guide, archive):
+    """Keep website checks, monthly downloads and completed years distinct."""
+    for name in ("rankings", "visa_requirements"):
+        url = editions["live"][name]
+        check(url in docs and url in guide, name + " live source")
+    check(f"{RAW}/main/editions.json" in docs and "](editions.json)" in guide, "Edition index")
+    checks = editions["source_checks"]
+    days = [date.fromisoformat(item["checked_on"]) for item in checks]
+    check(days and days == sorted(set(days)), "Unique, ordered source checks")
+    for day, item in zip(days, checks):
+        modified = datetime.fromisoformat(item["source_modified_at"].replace("Z", "+00:00"))
+        check(modified.tzinfo and modified.date() <= day and item["source_version"].strip(), "Source date or version")
+    check(checks[-1]["source_version"] in docs, "Latest source check")
+
+    annual = editions["year_end"]
+    years = [item["year"] for item in annual]
+    check(years == list(range(2026, 2026 + len(years))) and years, "Year-end sequence")
+    for item in annual:
+        check(item["annual_rankings"] == f'2020/{item["year"]}', "Annual coverage")
+        check(re.fullmatch("[0-9a-f]{64}", item["d4_csv_sha256"]), "D4 checksum")
+        path = "datasets.json" if item["year"] == 2026 else f'archive/{item["year"]}/datasets.json'
+        check(re.fullmatch(rf"{re.escape(RAW)}/{REVISION}/{re.escape(path)}", item["index"]), "Fixed archive index")
+    check(annual[0]["d4_csv_sha256"] == archive["datasets"][-1]["csv"]["sha256"], "Original D4")
+    first_index = annual[0]["index"].replace(RAW + "/", REPO + "/blob/")
+    check(first_index in docs and first_index in guide, "Original archive citation")
+
+    check(editions["monthly"]["datasets"] == ["D1", "D2", "D3"], "Monthly scope")
+    previous = None
+    for release in editions["monthly"]["releases"]:
+        day = date.fromisoformat(release["snapshot_date"])
+        check(day.day == 1 and day.year - 1 in years and (previous is None or day > previous), "Monthly date")
+        check(date.fromisoformat(release["published_on"]) >= day and release["source_version"].strip(), "Publication")
+        check(re.fullmatch(rf"{re.escape(RAW)}/{REVISION}/monthly/{day:%Y-%m}/release\.json",
+                           release["manifest"]), "Fixed manifest")
+        previous = day
+
+
 def main():
     catalog = json.loads((ROOT / "datasets.json").read_text(encoding="utf-8"))
     docs = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -57,6 +96,8 @@ def main():
     check(catalog["current_lookups"] in docs, "Current source")
     check("  - type: dataset" not in citation, "Use the CFF reference type data")
     check_links(catalog, docs, guide, citation)
+    editions = json.loads((ROOT / "editions.json").read_text(encoding="utf-8"))
+    check_editions(editions, docs, guide, catalog)
     entries = catalog["datasets"]
     check([item["id"] for item in entries] == list(HEADERS), "Expected D1 through D4 in order")
     with TemporaryDirectory() as temporary:

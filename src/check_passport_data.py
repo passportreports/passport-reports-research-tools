@@ -11,9 +11,6 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ANNUAL_YEARS = range(2020, 2027)
-LAST_ANNUAL = ANNUAL_YEARS[-1]
-SNAPSHOT_YEARS = (2026, 2027)
 CATEGORIES = ("visa_free", "eta", "visa_on_arrival", "visa_required")
 HEADERS = {
     "D1": "year passport_code passport destination_code destination score_group source_label mobility_point",
@@ -35,6 +32,32 @@ SCOPES = {"global":1, "region":10, "institution":22, "visitor":2, "language":24,
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
+
+
+def year_end_hashes(root):
+    """Keep the original D4 checksum and accept only consecutive year-end additions."""
+    catalog = json.loads((root / "datasets.json").read_text(encoding="utf-8"))
+    original = next(item["csv"]["sha256"] for item in catalog["datasets"] if item["id"] == "D4")
+    path = root / "editions.json"
+    if not path.exists():
+        return {2026: original}
+    entries = json.loads(path.read_text(encoding="utf-8")).get("year_end")
+    require(isinstance(entries, list) and entries, "Missing year_end in editions.json")
+    hashes = {}
+    for year, entry in enumerate(entries, 2026):
+        require(isinstance(entry, dict) and entry.get("year") == year, f"Expected year_end {year}")
+        digest = entry.get("d4_csv_sha256")
+        require(isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest),
+                f"Invalid D4 checksum for {year}")
+        hashes[year] = digest
+    require(hashes[2026] == original, "The original D4 checksum must match datasets.json")
+    return hashes
+
+
+YEAR_END = year_end_hashes(Path(__file__).resolve().parents[1])
+LAST_ANNUAL = max(YEAR_END)
+ANNUAL_YEARS = range(2020, LAST_ANNUAL + 1)
+SNAPSHOT_YEARS = (*YEAR_END, LAST_ANNUAL + 1)
 
 
 def one_file(folder, ext):
@@ -134,7 +157,7 @@ def route_year(entries):
 
 
 def snapshot_year(tables, expected=None):
-    """Require one year across D1–D3. The files do not encode the quarter."""
+    """Require one year across D1–D3. The files do not encode the month."""
     year = route_year(tables["D1"])
     require(expected is None or year == expected, f"D1 expected {expected}, found {year}")
     for key in ("D2", "D3"):
@@ -142,16 +165,26 @@ def snapshot_year(tables, expected=None):
     return year
 
 
+def archive_end(rows, year):
+    """An annual edition includes its own year. A snapshot uses the preceding year-end."""
+    last = max((row["year"] for row in rows), default=None)
+    require(last in YEAR_END and last in (year - 1, year), f"D4 expected a verified year-end for {year}")
+    return last
+
+
 def check_archive(rows):
-    """Compare D4 with the published CSV after normalizing order and line endings."""
-    catalog = json.loads((Path(__file__).resolve().parents[1] / "datasets.json").read_text(encoding="utf-8"))
-    archive = next(item for item in catalog["datasets"] if item["id"] == "D4")
-    stream = io.StringIO()
-    writer = csv.DictWriter(stream, fieldnames=HEADERS["D4"].split(), lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(sorted(rows, key=lambda row: (row["year"], row["code"])))
-    digest = hashlib.sha256(stream.getvalue().encode("utf-8")).hexdigest()
-    require(digest == archive["csv"]["sha256"], "D4 differs from the 2020–2026 archive")
+    """Compare each cumulative D4 release after normalizing order and line endings."""
+    ordered = sorted(rows, key=lambda row: (row["year"], row["code"]))
+    require(ordered and ordered[-1]["year"] in YEAR_END, "D4 missing a verified year-end")
+    for year, expected in YEAR_END.items():
+        if year > ordered[-1]["year"]:
+            break
+        stream = io.StringIO()
+        writer = csv.DictWriter(stream, fieldnames=HEADERS["D4"].split(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(row for row in ordered if row["year"] <= year)
+        digest = hashlib.sha256(stream.getvalue().encode("utf-8")).hexdigest()
+        require(digest == expected, f"D4 differs from the 2020–{year} archive")
 
 
 def routes_check(entries, year=None):
@@ -207,6 +240,8 @@ def yearly_changes(history, earlier, later):
 
 def verify(tables, expected_year=None):
     year = snapshot_year(tables, expected_year)
+    last = archive_end(tables["D4"], year)
+    annual_years = range(ANNUAL_YEARS[0], last + 1)
     labels, routes, outbound, inbound = routes_check(tables["D1"], year)
     require(len(labels) == 199, "D1 expected 199 passports")
     passports = {c:profile(outbound[c]) for c in labels}
@@ -250,10 +285,10 @@ def verify(tables, expected_year=None):
         require((y,c) not in history and labels.get(c) == row["country"], f"D4 identity {y} {c}")
         require(1 <= rank <= len(labels) and 0 <= score < len(labels), f"D4 value {y} {c}")
         history[y,c] = rank,score
-        if y == year == LAST_ANNUAL:
+        if y == year == last:
             require((rank,score) == (global_rank[c],passports[c][0]), f"D4 current rank or score {c}")
-    require(set(history) == set(itertools.product(ANNUAL_YEARS, labels)), "D4 expected the complete 2020–2026 panel")
-    for y in ANNUAL_YEARS:
+    require(set(history) == set(itertools.product(annual_years, labels)), f"D4 expected the complete 2020–{last} panel")
+    for y in annual_years:
         rankscore = {}
         for c in labels:
             rank,score = history[y,c]
@@ -261,7 +296,7 @@ def verify(tables, expected_year=None):
         require(sorted(rankscore) == list(range(1,len(rankscore)+1)), f"D4 gap in ranks {y}")
         require([rankscore[k] for k in sorted(rankscore)] == sorted(rankscore.values(), reverse=True), f"D4 rank order {y}")
     check_archive(tables["D4"])
-    if year > LAST_ANNUAL:
+    if year > last:
         # Compare the snapshot with the last annual observation without extending D4.
         history.update({(year, c): (global_rank[c], passports[c][0]) for c in labels})
     change = yearly_changes(history, year - 1, year)
@@ -269,8 +304,8 @@ def verify(tables, expected_year=None):
             "outbound_routes":dict(Counter(routes.values())), "reciprocity":pairs,
             "rank_changes":dict(Counter("up" if x>0 else "down" if x<0 else "same" for x,_ in change.values())),
             "lower_scores":sum(y<0 for _,y in change.values())}
-    if year > LAST_ANNUAL:
-        result.update(snapshot_year=year, baseline_year=LAST_ANNUAL)
+    if year > last:
+        result.update(snapshot_year=year, baseline_year=last)
     return result
 
 
