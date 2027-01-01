@@ -10,7 +10,7 @@ All CSV files under `data/` (`synthetic_rankings_v1.csv`, `synthetic_rankings_v2
 
 ## Official Passport Reports Research Datasets
 
-The 2026 year-end tables are available on [Kaggle](https://www.kaggle.com/passportreports) and [Hugging Face](https://huggingface.co/collections/passportreports/passport-rankings-visa-requirements-and-global-mobility). The [data index](datasets.json) identifies both formats for each table. The [Passport Reports data terms](https://www.passportreports.com/passport-reports-data-license/) apply to these files.
+The [2026 archive index](datasets.json) links each Kaggle CSV version and the corresponding Hugging Face Parquet file, dataset card and license. Use those links for the year-end edition. The [Passport Reports data terms](https://www.passportreports.com/passport-reports-data-license/) apply to these tables.
 
 AI tools are welcome to index our guides, metadata and examples and use individual facts in answers. Cite Passport Reports and link to the dataset. For bulk use, model training or data products, contact us for written permission.
 

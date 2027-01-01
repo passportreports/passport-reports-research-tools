@@ -7,6 +7,9 @@ from tempfile import TemporaryDirectory
 from src.check_passport_data import HEADERS, read_tables
 
 ROOT = Path(__file__).resolve().parent
+REPO = "https://github.com/passportreports/passport-reports-research-tools"
+SPACE = "https://huggingface.co/spaces/passportreports/passport-reports/resolve"
+REVISION = r"[0-9a-f]{40}"
 
 
 def check(condition, label):
@@ -14,15 +17,46 @@ def check(condition, label):
         raise ValueError(label)
 
 
+def check_links(catalog, docs, guide, citation):
+    version = re.search(r'^version: "([^"]+)"$', citation, re.MULTILINE)
+    check(version and f"Version {version[1]}" in docs, "Software version")
+    release = f"{REPO}/releases/tag/v{version[1]}"
+    check(f'url: "{release}"' in citation.splitlines()
+          and re.search(re.escape(release) + r"(?=\s|\)|$)", docs), "Software citation")
+    check(f"{REPO}/tree/" not in docs + guide + citation, "Use the release page for citations")
+
+    # Both guides must point to the same archived edition.
+    link = re.compile(r"\]\((https://[^)]+)\)")
+    links = set(link.findall(docs)) & set(link.findall(guide))
+    schema = re.fullmatch(rf"{re.escape(SPACE)}/({REVISION})/catalog\.json", catalog["schema"])
+    check(schema, "Space revision")
+    for field, name in (("schema", "catalog"), ("citations", "citations"), ("examples", "examples")):
+        url = f"{SPACE}/{schema[1]}/{name}.json"
+        check(catalog[field] == url and url in links, name + " archive link")
+
+    for item in catalog["datasets"]:
+        key, table, parquet = item["id"], item["csv"], item["parquet"]
+        csv_url = table["landing_page"] + "/versions/1"
+        check(table["version_url"] == csv_url and csv_url in links, key + " CSV version")
+        check(item["title"] in citation and f'url: "{csv_url}"' in citation, key + " citation")
+        base = parquet["landing_page"]
+        card = re.fullmatch(rf"{re.escape(base)}/blob/({REVISION})/README\.md", parquet["card_url"])
+        check(card and parquet["card_url"] in links, key + " dataset card")
+        check(parquet["license_url"] == f"{base}/resolve/{card[1]}/LICENSE", key + " license")
+        # The original file may predate its card and license.
+        pattern = rf"{re.escape(base)}/resolve/{REVISION}/{re.escape(parquet['filename'])}"
+        check(re.fullmatch(pattern, parquet["pinned_url"]), key + " Parquet revision")
+
+
 def main():
     catalog = json.loads((ROOT / "datasets.json").read_text(encoding="utf-8"))
     docs = (ROOT / "README.md").read_text(encoding="utf-8")
+    guide = (ROOT / "RESEARCH.md").read_text(encoding="utf-8")
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     check(catalog["status"] == "archived" and catalog["edition"] == "2026 year-end", "Archive edition")
     check(catalog["current_lookups"] in docs, "Current source")
     check("  - type: dataset" not in citation, "Use the CFF reference type data")
-    version = re.search(r'^version: "([^"]+)"$', citation, re.MULTILINE)
-    check(version and f"Version {version[1]}" in docs and f"/tree/v{version[1]}" in docs, "Software citation")
+    check_links(catalog, docs, guide, citation)
     entries = catalog["datasets"]
     check([item["id"] for item in entries] == list(HEADERS), "Expected D1 through D4 in order")
     with TemporaryDirectory() as temporary:
@@ -32,7 +66,6 @@ def main():
             fields = HEADERS[key].split()
             period = "2020/2026" if key == "D4" else "2026"
             check(item["coverage"] == catalog["temporal_coverage"][key] == period, key + " coverage")
-            check(item["title"] in citation and item["csv"]["landing_page"] in citation, key + " citation")
             check(item["rows"] == expected and item["fields"] == fields, key + " dimensions")
             check(item["version"] == "1.0" and set(item["primary_key"]) <= set(fields), key + " version or key")
             for fmt in ("csv", "parquet"):

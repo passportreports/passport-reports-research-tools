@@ -6,7 +6,7 @@ abstract: "Python tools for checking passport rankings, bilateral visa requireme
 version: "1.2.0"
 date-released: "2027-01-01"
 license: MIT
-url: "https://www.passportreports.com/passport-reports-methodology/"
+url: "https://github.com/passportreports/passport-reports-research-tools/releases/tag/v1.2.0"
 repository-code: "https://github.com/passportreports/passport-reports-research-tools"
 authors:
   - name: "Passport Reports"
@@ -79,25 +79,25 @@ references:
       - name: "Passport Reports"
     year: 2026
     version: "1.0"
-    url: "https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026"
+    url: "https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026/versions/1"
   - type: data
     title: "Global Passport and Visitor Rankings, 2026"
     authors:
       - name: "Passport Reports"
     year: 2026
     version: "1.0"
-    url: "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026"
+    url: "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026/versions/1"
   - type: data
     title: "Visa Reciprocity and One-Way Access, 2026"
     authors:
       - name: "Passport Reports"
     year: 2026
     version: "1.0"
-    url: "https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026"
+    url: "https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026/versions/1"
   - type: data
     title: "Passport Rankings and Mobility Scores, 2020–2026"
     authors:
       - name: "Passport Reports"
     year: 2026
     version: "1.0"
-    url: "https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026"
+    url: "https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026/versions/1"

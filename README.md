@@ -2,9 +2,9 @@
 
 [![Research checks](https://github.com/passportreports/passport-reports-research-tools/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/passportreports/passport-reports-research-tools/actions/workflows/checks.yml)
 
-Check passport rankings, bilateral visa requirements and visa reciprocity for 199 ordinary passports. These Python tools recalculate each Mobility Score from 39,402 international routes and compare CSV and Parquet files locally.
+Check passport rankings, bilateral visa requirements and visa reciprocity for 199 ordinary passports. The Python tools check 39,402 directed routes, recalculate each passport’s Mobility Score across 198 destinations and compare CSV and Parquet files locally.
 
-[2026 dataset index](datasets.json) · [Research and citation guide](RESEARCH.md) · [Field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json) · [Dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json) · [MCP tools](https://mcp.passportreports.com/docs)
+[2026 dataset index](datasets.json) · [Research and citation guide](RESEARCH.md) · [Field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/catalog.json) · [Dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json) · [Worked examples](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/examples.json) · [MCP tools](https://mcp.passportreports.com/docs)
 
 ## Which data should I use?
 
@@ -18,12 +18,12 @@ The software supports 2027 snapshots. The downloads below cover the **2026 year-
 
 ## Archived passport rankings and visa requirements
 
-- Bilateral Visa Requirements, 2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026) · [Parquet](https://huggingface.co/datasets/passportreports/visa-requirements-2026)
-- Global Passport and Visitor Rankings, 2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026) · [Parquet](https://huggingface.co/datasets/passportreports/passport-rankings-2026)
-- Visa Reciprocity and One-Way Access, 2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026) · [Parquet](https://huggingface.co/datasets/passportreports/visa-reciprocity-2026)
-- Passport Rankings and Mobility Scores, 2020–2026 · [CSV and notebook](https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026) · [Parquet](https://huggingface.co/datasets/passportreports/passport-history-2020-2026)
+- Bilateral Visa Requirements, 2026 · [CSV, version 1](https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026/versions/1) · [Parquet data card](https://huggingface.co/datasets/passportreports/visa-requirements-2026/blob/2f9a7110025fc9d4dca21e5c5cfd1b2065d13755/README.md)
+- Global Passport and Visitor Rankings, 2026 · [CSV, version 1](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026/versions/1) · [Parquet data card](https://huggingface.co/datasets/passportreports/passport-rankings-2026/blob/0b22438ca5b84997974cc80ce9745a5770361bb4/README.md)
+- Visa Reciprocity and One-Way Access, 2026 · [CSV, version 1](https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026/versions/1) · [Parquet data card](https://huggingface.co/datasets/passportreports/visa-reciprocity-2026/blob/8b624bfda23ce50f36eecdb957a6879472c59b97/README.md)
+- Passport Rankings and Mobility Scores, 2020–2026 · [CSV, version 1](https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026/versions/1) · [Parquet data card](https://huggingface.co/datasets/passportreports/passport-history-2020-2026/blob/a9d06092313dabc5061afc02a996329396661698/README.md)
 
-In the global ranking, identical access profiles share a rank. Alphabetical order only determines the display order within a tie. The [Passport Reports Space](https://huggingface.co/spaces/passportreports/passport-reports) links the four data cards. [Data usage terms](https://www.passportreports.com/passport-reports-data-license/) apply to the published tables.
+In the global ranking, identical access profiles share a rank. Alphabetical order only determines the display order within a tie. [Data usage terms](https://www.passportreports.com/passport-reports-data-license/) apply to the published tables.
 
 ## Overview
 
@@ -118,8 +118,8 @@ Matrix comparisons report changes in normalized categories, review status, `last
 
 ## Citation
 
-Cite the data behind a finding using the [dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json). The software has a separate citation.
+Cite the data behind a finding using the [dataset citations](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json). The software has a separate citation.
 
 Use GitHub’s **Cite this repository** button or the following software citation.
 
-> Passport Reports, & Kalaycı, M. (2027). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.2.0) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools/tree/v1.2.0
+> Passport Reports, & Kalaycı, M. (2027). *Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities* (Version 1.2.0) [Computer software]. GitHub. https://github.com/passportreports/passport-reports-research-tools/releases/tag/v1.2.0

@@ -13,7 +13,7 @@ Use Python 3.10 or later. In a local folder such as `../snapshot/Kaggle`, put on
 | D3 | Visa reciprocity and one-way access | 19,701 pairs |
 | D4 | Annual passport rankings and Mobility Scores | 1,393 observations from 2020 through 2026 |
 
-Use D1–D3 from **one 2027 snapshot** and the [archived D4 table](https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026). Check the reference date and version in the source record first. The tables include a year but no quarter. Folder names in these commands are examples.
+Use D1–D3 from **one 2027 snapshot** and the [archived D4 table](https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026/versions/1). Check the reference date and version in the source record first. The tables record only the year. Use the source release to establish the month and day. Folder names in these commands are examples.
 
 ```sh
 python src/check_passport_data.py ../snapshot/Kaggle --snapshot-year 2027

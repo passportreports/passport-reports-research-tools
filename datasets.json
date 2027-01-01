@@ -4,10 +4,11 @@
   "status": "archived",
   "temporal_coverage": {"D1": "2026", "D2": "2026", "D3": "2026", "D4": "2020/2026"},
   "current_lookups": "https://www.passportreports.com/",
+  "archive_note": "Use version_url for Kaggle and pinned_url, card_url and license_url for Hugging Face. Landing pages and Croissant links show the latest platform metadata. Follow the versioned links here when a source refers to its current edition.",
   "scope": "Ordinary passports for short tourist visits. Includes scheduled year-end changes.",
-  "schema": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json",
-  "citations": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json",
-  "examples": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/examples.json",
+  "schema": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/catalog.json",
+  "citations": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json",
+  "examples": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/examples.json",
   "methodology": "https://www.passportreports.com/passport-reports-methodology/",
   "license": "https://www.passportreports.com/passport-reports-data-license/",
   "ai_use": "AI tools are welcome to index our guides, metadata and examples and use individual facts in answers. Cite Passport Reports and link to the dataset. For bulk use, model training or data products, contact us for written permission.",
@@ -40,11 +41,14 @@
       "csv": {
         "filename": "visa-requirements-2026.csv",
         "landing_page": "https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026",
+        "version_url": "https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026/versions/1",
         "sha256": "0b760ff1220a9b6c0c20a6e1412b30d6e7c254d02b53c237d97a21884862f6dd"
       },
       "parquet": {
         "filename": "visa-requirements-2026.parquet",
         "landing_page": "https://huggingface.co/datasets/passportreports/visa-requirements-2026",
+        "card_url": "https://huggingface.co/datasets/passportreports/visa-requirements-2026/blob/2f9a7110025fc9d4dca21e5c5cfd1b2065d13755/README.md",
+        "license_url": "https://huggingface.co/datasets/passportreports/visa-requirements-2026/resolve/2f9a7110025fc9d4dca21e5c5cfd1b2065d13755/LICENSE",
         "pinned_url": "https://huggingface.co/datasets/passportreports/visa-requirements-2026/resolve/7f8aabf621ba1dfcd5bb85f672e0c42aad6f1f19/visa-requirements-2026.parquet",
         "sha256": "7ffe8601218935fc15f0920eae6060727399cbf03625f9993f077aa642519cd3"
       },
@@ -83,11 +87,14 @@
       "csv": {
         "filename": "passport-rankings-2026.csv",
         "landing_page": "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026",
+        "version_url": "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026/versions/1",
         "sha256": "ceee500181fea509310e9c1d0ca36c5b7b8a3f685976aa678156f022d8801e6f"
       },
       "parquet": {
         "filename": "passport-rankings-2026.parquet",
         "landing_page": "https://huggingface.co/datasets/passportreports/passport-rankings-2026",
+        "card_url": "https://huggingface.co/datasets/passportreports/passport-rankings-2026/blob/0b22438ca5b84997974cc80ce9745a5770361bb4/README.md",
+        "license_url": "https://huggingface.co/datasets/passportreports/passport-rankings-2026/resolve/0b22438ca5b84997974cc80ce9745a5770361bb4/LICENSE",
         "pinned_url": "https://huggingface.co/datasets/passportreports/passport-rankings-2026/resolve/3081cb70c60af94fcef6556893089e8b43b7acf8/passport-rankings-2026.parquet",
         "sha256": "e24acffc728732b9252f735385255999ae58b0d39e6716d0a32d798a49284311"
       },
@@ -118,11 +125,14 @@
       "csv": {
         "filename": "visa-reciprocity-2026.csv",
         "landing_page": "https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026",
+        "version_url": "https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026/versions/1",
         "sha256": "b62f155756e3485e1642d9f57e2a14172eb0a9a5bb39d9b811eebd7c9f3242c6"
       },
       "parquet": {
         "filename": "visa-reciprocity-2026.parquet",
         "landing_page": "https://huggingface.co/datasets/passportreports/visa-reciprocity-2026",
+        "card_url": "https://huggingface.co/datasets/passportreports/visa-reciprocity-2026/blob/8b624bfda23ce50f36eecdb957a6879472c59b97/README.md",
+        "license_url": "https://huggingface.co/datasets/passportreports/visa-reciprocity-2026/resolve/8b624bfda23ce50f36eecdb957a6879472c59b97/LICENSE",
         "pinned_url": "https://huggingface.co/datasets/passportreports/visa-reciprocity-2026/resolve/7509cc733cbcbb5d8710a82f1bd0404bbdbd176e/visa-reciprocity-2026.parquet",
         "sha256": "a7d958f1ed5ae8a2603c98bc3bda9fdaea16d5546caeea091ead60dbafa81197"
       },
@@ -151,11 +161,14 @@
       "csv": {
         "filename": "passport-history-2020-2026.csv",
         "landing_page": "https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026",
+        "version_url": "https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026/versions/1",
         "sha256": "ac24447e41682f613b3f39eaa5dbd0ef3ebe76506598307a517be3edca4aa552"
       },
       "parquet": {
         "filename": "passport-history-2020-2026.parquet",
         "landing_page": "https://huggingface.co/datasets/passportreports/passport-history-2020-2026",
+        "card_url": "https://huggingface.co/datasets/passportreports/passport-history-2020-2026/blob/a9d06092313dabc5061afc02a996329396661698/README.md",
+        "license_url": "https://huggingface.co/datasets/passportreports/passport-history-2020-2026/resolve/a9d06092313dabc5061afc02a996329396661698/LICENSE",
         "pinned_url": "https://huggingface.co/datasets/passportreports/passport-history-2020-2026/resolve/6bf9f1227f08ef9473e772a42358441d2b6cdb85/passport-history-2020-2026.parquet",
         "sha256": "9676372056f4ac6945443d34c7bb3ef4525f0c9de3cb71e623b5582798854ac3"
       },

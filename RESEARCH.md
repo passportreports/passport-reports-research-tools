@@ -4,18 +4,18 @@
 
 For a current visa requirement or passport ranking, use [Passport Reports](https://www.passportreports.com/) or the [MCP tools](#current-lookups-with-mcp). State when you checked and include the effective date if the source gives one. For a policy announced in advance, distinguish the announcement from the date the rule takes effect.
 
-For a **2027 snapshot**, give the reference date and dataset version from its release notes. The `year` column alone cannot identify a day or quarter. Compare the global ranking in D2 with the 2026 observation in D4. A passport can move up or down because other passports changed, even if its own Mobility Score stayed the same.
+For a **2027 snapshot**, give the reference date and dataset version from its release notes. The `year` column alone cannot identify a month or day. Compare the global ranking in D2 with the 2026 observation in D4. A passport can move up or down because other passports changed, even if its own Mobility Score stayed the same.
 
 ## Reproducing the 2026 year-end edition
 
-The following sources cover short tourist visits by holders of 199 ordinary passports. Use the [2026 data index](datasets.json) for checksums and the [field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json) for data types and keys.
+The following sources cover short tourist visits by holders of 199 ordinary passports. Use the [2026 data index](datasets.json) for checksums and the [field definitions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/catalog.json) for data types and keys.
 
 | Question | Source | How to read it |
 | --- | --- | --- |
-| What rule applied on a route? | [D1 · Visa requirements](https://huggingface.co/datasets/passportreports/visa-requirements-2026) | Select the passport held, then the destination. Check the reverse trip separately. |
-| How strong was a passport? | [D2 · Passport rankings](https://huggingface.co/datasets/passportreports/passport-rankings-2026) | Select `list_id=global`. Use `welcoming` to count incoming passports. |
-| Was travel visa-free both ways? | [D3 · Visa reciprocity](https://huggingface.co/datasets/passportreports/visa-reciprocity-2026) | Use `visa_free_direction=both`. Pairs appear once, ordered by code. |
-| Did a passport gain points when its rank rose? | [D4 · Annual Mobility Scores](https://huggingface.co/datasets/passportreports/passport-history-2020-2026) | Compare both measures for the same code and years. Annual totals cannot identify individual route changes. |
+| What rule applied on a route? | [D1 · Visa requirements](https://huggingface.co/datasets/passportreports/visa-requirements-2026/blob/2f9a7110025fc9d4dca21e5c5cfd1b2065d13755/README.md) · [CSV](https://www.kaggle.com/datasets/passportreports/bilateral-visa-requirements-2026/versions/1) | Select the passport held, then the destination. Check the reverse trip separately. |
+| How strong was a passport? | [D2 · Passport rankings](https://huggingface.co/datasets/passportreports/passport-rankings-2026/blob/0b22438ca5b84997974cc80ce9745a5770361bb4/README.md) · [CSV](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings-2026/versions/1) | Select `list_id=global`. Use `welcoming` to count incoming passports. |
+| Was travel visa-free both ways? | [D3 · Visa reciprocity](https://huggingface.co/datasets/passportreports/visa-reciprocity-2026/blob/8b624bfda23ce50f36eecdb957a6879472c59b97/README.md) · [CSV](https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026/versions/1) | Use `visa_free_direction=both`. Pairs appear once, ordered by code. |
+| Did a passport gain points when its rank rose? | [D4 · Annual Mobility Scores](https://huggingface.co/datasets/passportreports/passport-history-2020-2026/blob/a9d06092313dabc5061afc02a996329396661698/README.md) · [CSV](https://www.kaggle.com/datasets/passportreports/passport-rankings-and-mobility-scores-2020-2026/versions/1) | Compare both measures for the same code and years. Annual totals cannot identify individual route changes. |
 
 A Mobility Score point covers visa-free entry, electronic travel authorization (eTA) or a visa on arrival. An eVisa alone earns zero. The same category can include entry restrictions. For a planned trip, check effective dates and personal eligibility with the destination’s immigration authority.
 
@@ -27,9 +27,9 @@ When reading the CSV files with pandas, use `keep_default_na=False`. With defaul
 
 In the 2026 year-end edition, 3,981 of 19,701 pairs allowed visa-free travel in both directions (`visa_free_direction=both` in D3). Including eTAs and visas on arrival raises the count to 5,761 pairs (`mobility_direction=both`). Neither figure establishes the existence of a treaty.
 
-See the [five worked questions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/examples.json) for filters, expected results and limits. For a derived figure, report the filter and denominator. Cite the dataset that supplied the observation. Use the software citation for the verification tools. The [four citation records](https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json) identify the datasets separately.
+See the [five worked questions](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/examples.json) for filters, expected results and limits. For a derived figure, report the filter and denominator. Cite the dataset that supplied the observation. Use the software citation for the verification tools. The [four citation records](https://huggingface.co/spaces/passportreports/passport-reports/resolve/3c11274d2a2f1261fa111fcd32fe123b2ce7f6ea/citations.json) identify the datasets separately.
 
-Example citation — Passport Reports (2026). [Visa Reciprocity and One-Way Access, 2026](https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026). Version 1.0 [Data set].
+Example citation — Passport Reports (2026). [Visa Reciprocity and One-Way Access, 2026](https://www.kaggle.com/datasets/passportreports/visa-reciprocity-and-one-way-access-2026/versions/1). Version 1.0 [Data set].
 
 ## Current lookups with MCP
 
