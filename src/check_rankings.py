@@ -7,9 +7,11 @@ from datetime import date
 from pathlib import Path
 
 INDEX = Path(__file__).resolve().parents[1] / "editions.json"
+KAGGLE = "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings"
+HUGGING_FACE = "https://huggingface.co/datasets/passportreports/passport-rankings"
 URLS = {
-    "csv": r"https://www\.kaggle\.com/datasets/passportreports/[a-z0-9-]+/versions/[1-9][0-9]*",
-    "parquet": r"https://huggingface\.co/datasets/passportreports/[A-Za-z0-9_-]+/resolve/[a-f0-9]{40}/",
+    "csv": re.escape(KAGGLE) + r"/versions/[1-9][0-9]*",
+    "parquet": re.escape(HUGGING_FACE) + r"/resolve/[a-f0-9]{40}/",
 }
 
 
@@ -31,6 +33,7 @@ def check_releases(index):
     sources = {(entry["checked_on"], entry["source_version"]) for entry in index["source_checks"]}
     years = {entry["year"] for entry in index["year_end"]}
     records = {}
+    seen_urls = set()
     previous = None
     for entry in monthly["releases"]:
         day = iso_date(entry["snapshot_date"])
@@ -46,6 +49,8 @@ def check_releases(index):
             require(iso_date(file["published_on"]) >= day, "Publication precedes snapshot")
             pattern = URLS[fmt] + (re.escape(name) if fmt == "parquet" else "")
             require(re.fullmatch(pattern, file["url"]), f"Expected a versioned {fmt} URL")
+            require(file["url"] not in seen_urls, "A D2 file URL cannot identify two months")
+            seen_urls.add(file["url"])
             require(re.fullmatch("[a-f0-9]{64}", file["sha256"]), f"Invalid {fmt} SHA-256")
         records[day.strftime("%Y-%m")] = entry
         previous = day

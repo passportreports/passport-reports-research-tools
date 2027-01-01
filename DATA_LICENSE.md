@@ -10,6 +10,8 @@ All CSV files under `data/` (`synthetic_rankings_v1.csv`, `synthetic_rankings_v2
 
 ## Official Passport Reports Research Datasets
 
+The [edition index](editions.json) identifies the monthly Global Passport and Visitor Rankings (D2) files on Kaggle and Hugging Face. The Passport Reports data terms apply to both formats. The [Kaggle notebook](https://www.kaggle.com/code/passportreports/how-passport-rankings-break-mobility-score-ties) has its own Apache 2.0 license for the example code.
+
 The [2026 archive index](datasets.json) links each Kaggle CSV version and the corresponding Hugging Face Parquet file, dataset card and license. Use those links for the year-end edition. The [Passport Reports data terms](https://www.passportreports.com/passport-reports-data-license/) apply to these tables.
 
 AI tools are welcome to index our guides, metadata and examples and use individual facts in answers. Cite Passport Reports and link to the dataset. For bulk use, model training or data products, contact us for written permission.

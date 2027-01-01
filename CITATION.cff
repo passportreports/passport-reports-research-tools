@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Cite this software when using the verification tools. Cite the relevant dataset separately for findings."
 type: software
 title: "Passport Reports Research Tools: Mobility Scoring, Tie-Breaking, Reciprocity, and Version-Diff Utilities"
-abstract: "Python tools for checking passport rankings, bilateral visa requirements and visa reciprocity in CSV and Parquet. The software recalculates Mobility Scores for 199 ordinary passports and compares 2027 snapshots with the archived 2020–2026 annual series."
+abstract: "Python tools for verifying global passport rankings, visitor access, bilateral visa requirements and visa reciprocity. Researchers can recalculate Mobility Scores for 199 ordinary passports, compare CSV and Parquet tables and measure changes between dated snapshots."
 version: "1.2.0"
 date-released: "2027-01-01"
 license: MIT
@@ -18,6 +18,7 @@ authors:
     orcid: "https://orcid.org/0009-0000-3961-9159"
 keywords:
   - passport rankings
+  - visitor access
   - Mobility Score
   - passport mobility
   - visa requirements
@@ -31,6 +32,14 @@ keywords:
   - border policy
   - reproducible research
 references:
+  - type: data
+    title: "Global Passport and Visitor Rankings"
+    authors:
+      - name: "Passport Reports"
+    year: 2027
+    date-published: "2027-01-01"
+    version: "1.0"
+    url: "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings/versions/1"
   - type: book
     title: "Global Passport Report 2026: Visa Access & Global Mobility"
     authors:

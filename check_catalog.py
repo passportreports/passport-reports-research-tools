@@ -1,4 +1,5 @@
 """Check public metadata and the CSV reader using only synthetic data."""
+import calendar
 import csv
 import json
 import re
@@ -6,13 +7,14 @@ from datetime import date, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from src.check_passport_data import HEADERS, read_tables
-from src.check_rankings import check_releases
+from src.check_rankings import HUGGING_FACE, KAGGLE, check_releases
 
 ROOT = Path(__file__).resolve().parent
 REPO = "https://github.com/passportreports/passport-reports-research-tools"
 SPACE = "https://huggingface.co/spaces/passportreports/passport-reports/resolve"
 REVISION = r"[0-9a-f]{40}"
 RAW = "https://raw.githubusercontent.com/passportreports/passport-reports-research-tools"
+LINK = re.compile(r"\]\((https://[^)]+)\)")
 
 
 def check(condition, label):
@@ -29,8 +31,7 @@ def check_links(catalog, docs, guide, citation):
     check(f"{REPO}/tree/" not in docs + guide + citation, "Use the release page for citations")
 
     # Both guides must point to the same archived edition.
-    link = re.compile(r"\]\((https://[^)]+)\)")
-    links = set(link.findall(docs)) & set(link.findall(guide))
+    links = set(LINK.findall(docs)) & set(LINK.findall(guide))
     schema = re.fullmatch(rf"{re.escape(SPACE)}/({REVISION})/catalog\.json", catalog["schema"])
     check(schema, "Space revision")
     for field, name in (("schema", "catalog"), ("citations", "citations"), ("examples", "examples")):
@@ -51,7 +52,52 @@ def check_links(catalog, docs, guide, citation):
         check(re.fullmatch(pattern, parquet["pinned_url"]), key + " Parquet revision")
 
 
-def check_editions(editions, docs, guide, archive):
+def check_monthly(monthly, docs, guide, citation):
+    """Check discovery links separately from the last published snapshot."""
+    links = monthly["links"]
+    doc_urls, guide_urls = set(LINK.findall(docs)), set(LINK.findall(guide))
+    common = doc_urls & guide_urls
+    expected = {"kaggle": KAGGLE, "hugging_face": HUGGING_FACE, "compare": SPACE.removesuffix("/resolve"),
+                "notebook": "https://www.kaggle.com/code/passportreports/how-passport-rankings-break-mobility-score-ties"}
+    for key, url in expected.items():
+        check(links[key] == url and url in common, "Monthly " + key)
+
+    latest = monthly["releases"][-1]
+    day = date.fromisoformat(latest["snapshot_date"])
+    label = f"{calendar.month_name[day.month]} {day.day}, {day.year}"
+    check(label in docs and label in guide and latest["source_version"] in docs, "Latest D2 snapshot")
+    check(all(monthly["title"] in text and f'version {latest["version"]}' in text.lower()
+              for text in (docs, guide)), "D2 title or version")
+    stats = latest["statistics"]
+    for key, noun in (("rows", "rows"), ("fields", "fields"), ("lists", "overlapping lists"),
+                      ("passports", "passports"), ("global_ranks", "distinct ranks")):
+        check(f'{stats[key]:,} {noun}' in docs, "D2 " + key)
+
+    revision = latest["space_revision"]
+    check(re.fullmatch(REVISION, revision), "Monthly Space revision")
+    for key in ("catalog", "examples", "citations", "llms"):
+        filename = "llms.txt" if key == "llms" else f"{key}.json"
+        live = f"{SPACE}/main/{filename}"
+        check(links[key] == live and live in doc_urls, "Current " + filename)
+        if key != "llms":
+            check(f"{SPACE}/{revision}/{filename}" in guide_urls, "Dated " + filename)
+
+    files = latest["files"]
+    for fmt, file in files.items():
+        check(file["url"] in doc_urls, "Monthly " + fmt)
+        if fmt == "csv":
+            check(file["url"] in common, "Kaggle citation")
+        else:
+            tree = file["url"].rsplit("/", 1)[0].replace("/resolve/", "/tree/")
+            check(tree in common, "Hugging Face citation")
+    reference = files.get("csv") or files["parquet"]
+    fields = [f'title: "{monthly["title"]}"', f'date-published: "{reference["published_on"]}"',
+              f'version: "{latest["version"]}"', f'url: "{reference["url"]}"']
+    check(any(all(field in block for field in fields) for block in citation.split("  - type: data\n")[1:]),
+          "D2 citation metadata")
+
+
+def check_editions(editions, docs, guide, archive, citation):
     """Keep website checks, monthly downloads and completed years distinct."""
     for name in ("rankings", "visa_requirements"):
         url = editions["live"][name]
@@ -63,7 +109,6 @@ def check_editions(editions, docs, guide, archive):
     for day, item in zip(days, checks):
         modified = datetime.fromisoformat(item["source_modified_at"].replace("Z", "+00:00"))
         check(modified.tzinfo and modified.date() <= day and item["source_version"].strip(), "Source date or version")
-    check(checks[-1]["source_version"] in docs, "Latest source check")
 
     annual = editions["year_end"]
     years = [item["year"] for item in annual]
@@ -77,7 +122,8 @@ def check_editions(editions, docs, guide, archive):
     first_index = annual[0]["index"].replace(RAW + "/", REPO + "/blob/")
     check(first_index in docs and first_index in guide, "Original archive citation")
 
-    check_releases(editions)
+    if check_releases(editions):
+        check_monthly(editions["monthly"], docs, guide, citation)
 
 
 def main():
@@ -90,7 +136,7 @@ def main():
     check("  - type: dataset" not in citation, "Use the CFF reference type data")
     check_links(catalog, docs, guide, citation)
     editions = json.loads((ROOT / "editions.json").read_text(encoding="utf-8"))
-    check_editions(editions, docs, guide, catalog)
+    check_editions(editions, docs, guide, catalog, citation)
     entries = catalog["datasets"]
     check([item["id"] for item in entries] == list(HEADERS), "Expected D1 through D4 in order")
     with TemporaryDirectory() as temporary:
@@ -115,7 +161,7 @@ def main():
         for key, rows in read_tables(base).items():
             codes = [v for col, v in rows[0].items() if "code" in col]
             check(codes and all(code == "NA" for code in codes), key + " country code")
-    print("Software citation, 2026 archive metadata, source links and literal NA codes passed.")
+    print("Software citation, monthly D2 links, archive metadata and literal NA codes passed.")
 
 
 if __name__ == "__main__":

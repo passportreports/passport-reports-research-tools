@@ -21,11 +21,29 @@
     ],
     "title": "Global Passport and Visitor Rankings",
     "description": "Verified D2 downloads by reference date. Each file has its own publication date, permanent link and SHA-256 checksum.",
+    "links": {
+      "kaggle": "https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings",
+      "hugging_face": "https://huggingface.co/datasets/passportreports/passport-rankings",
+      "compare": "https://huggingface.co/spaces/passportreports/passport-reports",
+      "notebook": "https://www.kaggle.com/code/passportreports/how-passport-rankings-break-mobility-score-ties",
+      "catalog": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/catalog.json",
+      "citations": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/citations.json",
+      "examples": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/examples.json",
+      "llms": "https://huggingface.co/spaces/passportreports/passport-reports/resolve/main/llms.txt"
+    },
     "releases": [
       {
         "snapshot_date": "2027-01-01",
         "source_version": "2027.01.01.163810",
         "version": "1.0",
+        "statistics": {
+          "rows": 2620,
+          "fields": 15,
+          "lists": 84,
+          "passports": 199,
+          "global_ranks": 184
+        },
+        "space_revision": "a6fa6b0298bf805421c260b5c737ba31a252a400",
         "files": {
           "csv": {
             "filename": "passport-rankings-2027-01.csv",

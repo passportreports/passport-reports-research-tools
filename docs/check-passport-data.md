@@ -6,14 +6,14 @@ The command-line tools read files on your computer. They make no network request
 
 The monthly series covers **Global Passport and Visitor Rankings (D2)** only. Look up the reference month in `monthly.releases` in the [edition index](../editions.json). Choose one listed format and extract the data file if it came in a ZIP.
 
-Use Python 3.10 or later from the current repository. Replace `FILE` with the path to the CSV or Parquet file and `YYYY-MM` with its reference month.
+Run either example from the current repository with Python 3.10 or later. The sample paths assume that the January files are in a folder named `downloads` next to the repository. For another month, change both the filename and `--month` to match the edition.
 
 ```sh
-python src/check_rankings.py FILE --month YYYY-MM
-python src/check_rankings.py passport-rankings-2027-01.csv --month 2027-01
+python src/check_rankings.py ../downloads/passport-rankings-2027-01.csv --month 2027-01
+python src/check_rankings.py ../downloads/passport-rankings-2027-01.parquet --month 2027-01
 ```
 
-The command compares the original file’s SHA-256 checksum with the published entry. It requires only the Python standard library. A match confirms the file’s identity. It does not independently validate entry rules or recalculate scores. See the [citation guide](../RESEARCH.md) for attribution.
+The command uses the Python standard library to compare the file’s SHA-256 checksum with the published value for that format. A match confirms the file’s identity. Use the [Kaggle notebook](https://www.kaggle.com/code/passportreports/how-passport-rankings-break-mobility-score-ties) to recalculate the global scores and examine ties. See the [citation guide](../RESEARCH.md) for attribution.
 
 ## Optional checks for a complete research package
 
@@ -41,6 +41,10 @@ The full-package check matches six files to the manifest, compares rows across f
 The website can change between checks. The `source_checks` list records when the pages were checked, their reported version and their modification time. If the data is unchanged, the existing download remains available.
 
 For each published D2 snapshot, record `snapshot_date`, `source_version`, `version` and `files` in one `monthly.releases` entry. The first two fields match a dated source check. Add `csv` or `parquet` to `files` only after verifying the public download. Each format has its own `filename`, `published_on`, versioned `url` and `sha256`. Use a numbered Kaggle version for CSV and a Hugging Face file pinned to the full commit hash for Parquet. Add a second format to the same entry once verified.
+
+Keep the ongoing series and tools in `monthly.links`. For each edition, record the table dimensions and global ranking counts in `statistics`. Pin `space_revision` to the matching Hugging Face Space commit. Use that revision in place of `main` in the catalog, examples and citation links to reproduce the edition. A later data card edit can leave the original Parquet revision unchanged.
+
+When publishing a new snapshot, update the dated example in both guides and the monthly data reference in `CITATION.cff`. Keep earlier editions in the index. Run `python check_catalog.py` to verify the links and dates against the local index.
 
 When the year closes, verify the final D1–D3 tables and match D2 to the new year in D4. Keep the original `datasets.json` for 2026. For each later year, pin `archive/YYYY/datasets.json` to its commit and append a `year_end` entry with the cumulative D4 checksum. Use the same CSV columns, year and code ordering, UTF-8 encoding and LF line endings as the original. The validator checks every earlier year-end checksum before using the new baseline. For example, January 2028 requires verified annual data through 2027.
 

@@ -4,11 +4,25 @@
 
 For current information, check [visa requirements](https://www.passportreports.com/visa-requirements/) or [passport rankings](https://www.passportreports.com/passport-ranking/) on Passport Reports. You can also use the [MCP tools](#current-lookups-with-mcp). State when you checked and include the effective date if the source gives one. For a policy announced in advance, distinguish the announcement from the date the rule takes effect.
 
-For **monthly passport and visitor rankings**, use Global Passport and Visitor Rankings (D2). It is the only monthly download. Choose a reference date from `monthly.releases` in the [edition index](editions.json).
+## Citing monthly passport and visitor rankings
 
-Cite Passport Reports, the D2 title, reference date, version and the exact URL for the format you used. The publication date can differ from the reference date. Filter to `list_id=global` for one row per passport. For inbound visitor access, use `access_count` on the `welcoming` or `restrictive` list.
+Passport Reports reviews **Global Passport and Visitor Rankings (D2)** on the first day of each month and publishes verified changes. Download the [CSV on Kaggle](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings) or [Parquet on Hugging Face](https://huggingface.co/datasets/passportreports/passport-rankings). You can also [compare two passports](https://huggingface.co/spaces/passportreports/passport-reports).
 
-For example, cite the January 1, 2027 edition as Passport Reports (2027). *Global Passport and Visitor Rankings*. January 1, 2027 snapshot, version 1.0 [Data set]. [Kaggle, version 1](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings/versions/1) or [Hugging Face, pinned revision](https://huggingface.co/datasets/passportreports/passport-rankings/tree/bd103aaeec20ec396d5c820ffad8bb45c89298e4).
+Select the reference date from `monthly.releases` in the [edition index](editions.json). The date of a source check may be later than the last published snapshot. Cite the version and the permanent link for the format you used. Publication and reference dates can differ.
+
+> Passport Reports (2027). *Global Passport and Visitor Rankings*. January 1, 2027 snapshot, version 1.0 [Data set]. [Kaggle, version 1](https://www.kaggle.com/datasets/passportreports/global-passport-and-visitor-rankings/versions/1) or [Hugging Face, pinned revision](https://huggingface.co/datasets/passportreports/passport-rankings/tree/bd103aaeec20ec396d5c820ffad8bb45c89298e4).
+
+[January data catalog](https://huggingface.co/spaces/passportreports/passport-reports/resolve/a6fa6b0298bf805421c260b5c737ba31a252a400/catalog.json) · [CSL citation records](https://huggingface.co/spaces/passportreports/passport-reports/resolve/a6fa6b0298bf805421c260b5c737ba31a252a400/citations.json) · [Worked examples](https://huggingface.co/spaces/passportreports/passport-reports/resolve/a6fa6b0298bf805421c260b5c737ba31a252a400/examples.json)
+
+### Why can passports with the same Mobility Score rank differently?
+
+On January 1, 2027, Malaysia, Japan and South Korea each scored 161. Malaysia ranked third with 120 visa-free destinations. Japan and South Korea each had 113 visa-free destinations, 13 electronic travel authorizations and 35 visas on arrival. They shared fourth place.
+
+The global ranking compares the total score first, then visa-free, eTA and visa-on-arrival counts in order. In this snapshot, 21 passports shared six ranks. This left 184 distinct ranks for 199 passports. [Run the calculation on Kaggle](https://www.kaggle.com/code/passportreports/how-passport-rankings-break-mobility-score-ties).
+
+Select `list_id=global` for one row per passport. Use `access_count` on `welcoming` or `restrictive` for inbound visitor access. On those rows, `global_rank` and `mobility_score` still describe the destination’s own passport.
+
+### Comparing a month with a completed year
 
 For an annual comparison, use D4 for completed years. To compare a **2027 snapshot** with year-end 2026, use a dated download. The `year` column alone cannot identify a month or day. Compare the global ranking in D2 with the 2026 observation in D4. A passport can move up or down because other passports changed, even if its own Mobility Score stayed the same.
 
